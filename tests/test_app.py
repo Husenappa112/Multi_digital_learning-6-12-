@@ -262,6 +262,10 @@ def test_about_search_streams_translator_and_admin_monitor(client):
 
 
 def test_4page_about_student_hub_and_flashcards(client):
+    home_html = client.get("/").get_data(as_text=True)
+    assert "About Digital Library" in home_html
+    assert "Complete Platform Navigation" in home_html
+
     about_html = client.get("/about").get_data(as_text=True)
     for page_label in ("Page 1 of 4", "Page 2 of 4", "Page 3 of 4", "Page 4 of 4"):
         assert page_label in about_html

@@ -327,4 +327,33 @@
     {% endfor %}
   </article>
 </section>
+
+<!-- ABOUT THIS PLATFORM SECTION ON HOME -->
+<section id="about-home" class="card" style="margin-top:30px;border-top:5px solid var(--primary);padding:26px;">
+  <div class="page-head" style="margin-bottom:10px;">
+    <div>
+      <span class="badge">🏛️ About This Platform</span>
+      <h2 style="margin:6px 0 0;color:var(--primary);">About Digital Library &amp; Knowledge Sharing Platform for Government Schools</h2>
+    </div>
+    <a class="btn btn-sm" href="{{ url_for('about_page') }}">Read Full 4-Page About Guide →</a>
+  </div>
+  <p style="font-size:15px;color:var(--text);">
+    Designed specifically for <strong>Government School Students &amp; Teachers (Classes 6 to 12)</strong> across all <strong>{{ stats.states }} Indian States &amp; UTs</strong>, this centralized platform overcomes language barriers, regional textbook shortages, and scattered learning resources by unifying <strong>{{ stats.syllabus_chapters }} syllabus chapters</strong>, <strong>{{ stats.books }} textbooks &amp; full Part 1/Part 2 PDFs</strong>, <strong>{{ stats.previous_papers }} board question papers</strong>, <strong>{{ stats.videos }} interactive video lessons</strong>, <strong>{{ stats.quizzes }} quizzes</strong>, <strong>flashcards</strong>, and a <strong>Gemini AI Tutor</strong> across <strong>{{ stats.languages }} Indian languages</strong>.
+  </p>
+
+  <div class="grid" style="margin-top:14px;">
+    <div style="background:#f8fafc;padding:15px;border-radius:10px;border:1px solid var(--border);">
+      <h3 style="margin-top:0;">🎯 Key Problems Solved</h3>
+      <p style="font-size:13.5px;">Eliminates language barriers (English ↔ Kannada ↔ Hindi ↔ 12 languages), bridges rural digital/library gaps revealed by Kaggle data, and removes the need to visit multiple websites for books, videos, papers, and quizzes.</p>
+    </div>
+    <div style="background:#f8fafc;padding:15px;border-radius:10px;border:1px solid var(--border);">
+      <h3 style="margin-top:0;">📊 Verified Data Sources</h3>
+      <p style="font-size:13.5px;">Powered by <strong>5 Kaggle Datasets</strong> (state-wise school statistics &amp; NCERT Q&amp;A), official <strong>NCERT / KTBS / KSEAB / SCERT</strong> syllabi, and merged multi-hundred-page Part 1 &amp; Part 2 textbook PDFs.</p>
+    </div>
+    <div style="background:#f8fafc;padding:15px;border-radius:10px;border:1px solid var(--border);">
+      <h3 style="margin-top:0;">🔐 Role-Based Governance</h3>
+      <p style="font-size:13.5px;">Custom login portals for <strong>Students</strong> (Study Hub &amp; Progress), <strong>Teachers</strong> (Notes, Videos &amp; Quizzes), and <strong>Administrators</strong> (Activity Monitor, Syllabus Management &amp; Official Notifications).</p>
+    </div>
+  </div>
+</section>
 {% endblock %}
