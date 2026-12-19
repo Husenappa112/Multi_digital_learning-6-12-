@@ -151,20 +151,72 @@ def home():
             "languages": con.execute("SELECT COUNT(*) FROM languages").fetchone()[0],
             "states": con.execute("SELECT COUNT(*) FROM states_education").fetchone()[0],
             "books": con.execute("SELECT COUNT(*) FROM books").fetchone()[0],
+            "full_pdfs": con.execute("SELECT COUNT(*) FROM books WHERE full_pdf_url != ''").fetchone()[0],
             "videos": con.execute("SELECT COUNT(*) FROM videos").fetchone()[0],
             "quizzes": con.execute("SELECT COUNT(*) FROM quizzes").fetchone()[0],
             "kaggle_qa": con.execute("SELECT COUNT(*) FROM kaggle_curriculum_qa").fetchone()[0],
+            "syllabus_units": con.execute("SELECT COUNT(*) FROM syllabus_units").fetchone()[0],
             "syllabus_chapters": con.execute("SELECT COUNT(*) FROM syllabus_chapters").fetchone()[0],
             "previous_papers": con.execute("SELECT COUNT(*) FROM previous_papers").fetchone()[0],
             "govt_schools": con.execute("SELECT SUM(govt_schools_total) FROM states_education").fetchone()[0] or 0,
+            "total_enrollment": con.execute("SELECT SUM(total_enrollment) FROM states_education").fetchone()[0] or 0,
+            "total_teachers": con.execute("SELECT SUM(total_teachers) FROM states_education").fetchone()[0] or 0,
+            "students_registered": con.execute("SELECT COUNT(*) FROM users WHERE role = 'student'").fetchone()[0],
         }
         featured_books = [
             dict(r)
             for r in con.execute(
-                "SELECT id, title, author, language, state_name, board, grade, subject, resource_type FROM books ORDER BY id ASC LIMIT 6"
+                """
+                SELECT id, title, author, language, state_name, board, grade, subject, stream, resource_type, full_pdf_url
+                FROM books
+                ORDER BY CASE WHEN full_pdf_url != '' THEN 0 ELSE 1 END, id ASC
+                LIMIT 8
+                """
             ).fetchall()
         ]
-    return render_template("index.html", stats=stats, featured_books=featured_books)
+        top_states = [
+            dict(r)
+            for r in con.execute(
+                """
+                SELECT state_name, board_code, board_name, primary_language,
+                       govt_schools_total, govt_library_pct, govt_computer_pct, govt_internet_pct, total_enrollment
+                FROM states_education
+                WHERE state_name IN ('Karnataka', 'Maharashtra', 'Tamil Nadu', 'Uttar Pradesh', 'Bihar', 'West Bengal', 'Kerala', 'Gujarat', 'Delhi', 'Telangana')
+                ORDER BY state_name
+                """
+            ).fetchall()
+        ]
+        sample_papers = [
+            dict(r)
+            for r in con.execute(
+                "SELECT id, title, state_name, board, grade, subject, language, exam_year FROM previous_papers ORDER BY id ASC LIMIT 6"
+            ).fetchall()
+        ]
+        sample_videos = [
+            dict(r)
+            for r in con.execute(
+                "SELECT id, title, instructor, language, grade, subject, duration_minutes FROM videos ORDER BY id ASC LIMIT 4"
+            ).fetchall()
+        ]
+        sample_quizzes = [
+            dict(r)
+            for r in con.execute(
+                """
+                SELECT q.id, q.title, q.language, q.grade, q.subject, q.board, COUNT(qq.id) AS question_count
+                FROM quizzes q LEFT JOIN quiz_questions qq ON qq.quiz_id = q.id
+                GROUP BY q.id ORDER BY q.id ASC LIMIT 4
+                """
+            ).fetchall()
+        ]
+    return render_template(
+        "index.html",
+        stats=stats,
+        featured_books=featured_books,
+        top_states=top_states,
+        sample_papers=sample_papers,
+        sample_videos=sample_videos,
+        sample_quizzes=sample_quizzes,
+    )
 
 
 @app.route("/about")

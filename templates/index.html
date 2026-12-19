@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
+<!-- HERO + GLOBAL SEARCH + LIVE STATS -->
 <section class="hero">
   <div>
-    <span class="hero-tag">🏛️ {{ ui.govt_only_badge }} • Classes 6 to 12 • 36 States &amp; UTs</span>
+    <span class="hero-tag">🏛️ {{ ui.govt_only_badge }} • Classes 6 to 12 • 36 States &amp; UTs • 12 Languages</span>
     <h1>{{ ui.hero_title }}</h1>
     <p>{{ ui.hero_sub }}</p>
 
-    <!-- Global Home Search Bar -->
     <form method="get" action="{{ url_for('global_search') }}" style="display:flex;gap:8px;margin-bottom:18px;background:rgba(255,255,255,0.14);padding:8px;border-radius:12px;border:1px solid rgba(255,255,255,0.25);">
       <input type="text" name="q" required placeholder="Search Class 6–12 syllabus, Social Science, Science, Karnataka, PDFs, previous papers..." style="background:#fff;border:0;flex:1;">
       <button type="submit" class="btn btn-accent">🔍 Search All</button>
@@ -20,10 +20,10 @@
     </div>
   </div>
 
-  <div class="hero-stats">
+  <div class="hero-stats" style="grid-template-columns:repeat(2,1fr);">
     <div class="stat-tile">
       <strong>{{ stats.syllabus_chapters }}</strong>
-      <span>Class 6–12 Chapters</span>
+      <span>Chapters ({{ stats.syllabus_units }} Units)</span>
     </div>
     <div class="stat-tile">
       <strong>{{ stats.languages }}</strong>
@@ -31,37 +31,149 @@
     </div>
     <div class="stat-tile">
       <strong>{{ stats.books }}</strong>
-      <span>Govt Textbooks &amp; PDFs</span>
+      <span>Books ({{ stats.full_pdfs }} Full PDFs)</span>
     </div>
     <div class="stat-tile">
-      <strong>{{ stats.states }}</strong>
-      <span>States &amp; UTs (Kaggle)</span>
+      <strong>{{ "{:,}".format(stats.govt_schools) }}</strong>
+      <span>Govt Schools ({{ stats.states }} States)</span>
+    </div>
+    <div class="stat-tile">
+      <strong>{{ stats.kaggle_qa }}</strong>
+      <span>Kaggle NCERT Q&amp;A</span>
+    </div>
+    <div class="stat-tile">
+      <strong>{{ stats.previous_papers }} / {{ stats.quizzes }}</strong>
+      <span>Board Papers &amp; Quizzes</span>
     </div>
   </div>
 </section>
 
-<section style="margin-top:26px;">
-  <h2 style="color:var(--primary);margin-bottom:8px;">🌐 Choose Your Learning Language (12 Government Mediums)</h2>
+<!-- COMPLETE PLATFORM NAVIGATION & ALL FEATURES DIRECTORY -->
+<section style="margin-top:28px;">
+  <div class="page-head">
+    <div>
+      <h2 style="margin:0;color:var(--primary);">🧭 Complete Platform Navigation &amp; All Features Directory</h2>
+      <p>Every learning tool, role portal, and data explorer available on this platform in one view</p>
+    </div>
+    <a class="btn btn-sm btn-outline" href="{{ url_for('about_page') }}">4-Page Project Guide →</a>
+  </div>
+
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(255px,1fr));">
+    <article class="card">
+      <div>
+        <span class="badge badge-emerald">Classes 6–12 • 3 Streams</span>
+        <h3>📖 Class &amp; Subject Syllabus</h3>
+        <p>Select State, Class (6th–12th), Stream (Science/Commerce/Arts), and Subject to read {{ stats.syllabus_chapters }} chapters with teacher advice &amp; PDFs.</p>
+      </div>
+      <div class="card-actions"><a class="btn btn-sm" href="{{ url_for('syllabus_navigator') }}">Open /syllabus</a></div>
+    </article>
+
+    <article class="card">
+      <div>
+        <span class="badge">{{ stats.books }} Books • 12 Languages</span>
+        <h3>📚 E-Books &amp; Full PDFs</h3>
+        <p>Browse NCERT, DSERT, Samacheer Kalvi, Balbharati &amp; SCERT books, convert languages, and download complete Part 1 &amp; 2 PDFs.</p>
+      </div>
+      <div class="card-actions"><a class="btn btn-sm" href="{{ url_for('dashboard') }}">Open /library</a></div>
+    </article>
+
+    <article class="card">
+      <div>
+        <span class="badge badge-amber">{{ stats.previous_papers }} Board Papers</span>
+        <h3>📝 Previous Year Papers</h3>
+        <p>Practice KSEAB SSLC, CBSE Class 10 &amp; 12, UPMSP &amp; Maharashtra SSC papers with valuation marking schemes and PDF downloads.</p>
+      </div>
+      <div class="card-actions"><a class="btn btn-sm" href="{{ url_for('previous_papers') }}">Open /papers</a></div>
+    </article>
+
+    <article class="card">
+      <div>
+        <span class="badge badge-emerald">Gemini 2.5 Flash + Local</span>
+        <h3>🤖 AI Syllabus Tutor</h3>
+        <p>Ask Class 6–12 doubts across all subjects in any of the 12 Indian languages, grounded in NCERT/SCERT chapters &amp; Kaggle Q&amp;A.</p>
+      </div>
+      <div class="card-actions"><a class="btn btn-sm btn-emerald" href="{{ url_for('chatbot_page') }}">Open /chatbot</a></div>
+    </article>
+
+    <article class="card">
+      <div>
+        <span class="badge">{{ stats.videos }} Video Lessons</span>
+        <h3>▶ Interactive Video Lessons</h3>
+        <p>Slide-by-slide blackboard concepts with Web Speech API voice narration across all 12 languages + teacher video playback.</p>
+      </div>
+      <div class="card-actions"><a class="btn btn-sm" href="{{ url_for('videos') }}">Open /videos</a></div>
+    </article>
+
+    <article class="card">
+      <div>
+        <span class="badge badge-amber">{{ stats.quizzes }} Quizzes + Flashcards</span>
+        <h3>⚡ Quizzes &amp; Flashcards</h3>
+        <p>Auto-graded MCQ quizzes with detailed explanations plus flip-card revision decks from Class 6–12 &amp; Kaggle Q&amp;A.</p>
+      </div>
+      <div class="card-actions">
+        <a class="btn btn-sm" href="{{ url_for('quizzes') }}">Quizzes</a>
+        <a class="btn btn-sm btn-outline" href="{{ url_for('flashcards_page') }}">Flashcards</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <span class="badge">{{ stats.states }} States (Kaggle)</span>
+        <h3>🗺️ State Syllabus &amp; Kaggle Data</h3>
+        <p>Explore all 36 Indian States/UTs with Kaggle govt school library, computer &amp; internet stats + {{ stats.kaggle_qa }} NCERT Q&amp;A.</p>
+      </div>
+      <div class="card-actions">
+        <a class="btn btn-sm" href="{{ url_for('states_explorer') }}">States</a>
+        <a class="btn btn-sm btn-outline" href="{{ url_for('kaggle_bank') }}">Kaggle QA</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <span class="badge badge-emerald">Role Portals + REST API</span>
+        <h3>🔐 Student, Teacher &amp; Admin</h3>
+        <p>Dedicated portals for Student Study Hub, Teacher Uploads, Admin Activity Monitoring &amp; Notifications, plus JSON REST API.</p>
+      </div>
+      <div class="card-actions">
+        <a class="btn btn-sm" href="{{ url_for('login') }}">Student</a>
+        <a class="btn btn-sm btn-emerald" href="{{ url_for('login_teacher') }}">Teacher</a>
+        <a class="btn btn-sm btn-accent" href="{{ url_for('login_admin') }}">Admin</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 12 INDIAN LANGUAGES RIBBON -->
+<section style="margin-top:28px;">
+  <h2 style="color:var(--primary);margin-bottom:8px;">🌐 Browse by Mother Tongue (12 Government School Languages)</h2>
   <div class="lang-pills">
     {% for lang in all_languages %}
-      <a class="lang-pill" href="{{ url_for('dashboard', language=lang.name) }}">
+      <a class="lang-pill" href="{{ url_for('dashboard', language=lang.name) }}" title="{{ lang.primary_states }}">
         {{ lang.native_name }} <small style="color:var(--muted);">({{ lang.name }})</small>
       </a>
     {% endfor %}
   </div>
 </section>
 
+<!-- CLASS 6 TO 12 QUICK JUMP & 3 SENIOR STREAMS -->
 <section style="margin-top:24px;">
-  <h2 style="color:var(--primary);margin-bottom:8px;">🎓 Class 6–10 &amp; Senior Secondary 3 Streams (Class 11 &amp; 12)</h2>
-  <div class="grid">
+  <h2 style="color:var(--primary);margin-bottom:8px;">🎓 Jump Directly to Class 6–12 &amp; Senior Secondary Streams</h2>
+  <div class="lang-pills">
+    {% for g in grades %}
+      <a class="lang-pill" href="{{ url_for('syllabus_navigator', state='Karnataka', grade=g) }}">📘 {{ g }}</a>
+    {% endfor %}
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:12px;">
     <article class="card">
       <div>
-        <span class="badge">Classes 6–10</span>
-        <h3>📘 State &amp; NCERT Foundation</h3>
-        <p>Subject-wise &amp; unit-wise syllabi for Kannada, English, Hindi, Mathematics, Science, Social Science (Part 1 &amp; Part 2), and Computer ICT.</p>
+        <span class="badge">Karnataka Class 6–10</span>
+        <h3>🏛️ State Board Subjects</h3>
+        <p>Kannada, English, Hindi, Mathematics, Science, Social Science (Part 1 &amp; 2), and Computer Science &amp; ICT.</p>
       </div>
       <div class="card-actions">
-        <a class="btn btn-sm" href="{{ url_for('syllabus_navigator', state='Karnataka', grade='Class 6', subject='Social Science') }}">Open Class 6–10</a>
+        <a class="btn btn-sm" href="{{ url_for('syllabus_navigator', state='Karnataka', grade='Class 6', subject='Kannada') }}">Kannada</a>
+        <a class="btn btn-sm" href="{{ url_for('syllabus_navigator', state='Karnataka', grade='Class 6', subject='Science') }}">Science</a>
+        <a class="btn btn-sm" href="{{ url_for('syllabus_navigator', state='Karnataka', grade='Class 10', subject='Social Science') }}">Social 10th</a>
       </div>
     </article>
 
@@ -69,7 +181,7 @@
       <div>
         <span class="badge badge-emerald">Class 11 &amp; 12 • Stream 1</span>
         <h3>🔬 Science Stream</h3>
-        <p>Physics (Part 1 &amp; 2), Chemistry (Part 1 &amp; 2), Mathematics (Part 1 &amp; 2), Biology, Computer Science (Python &amp; SQL), English.</p>
+        <p>Physics (Part 1 &amp; 2), Chemistry (Part 1 &amp; 2), Mathematics (Part 1 &amp; 2), Biology, Computer Science.</p>
       </div>
       <div class="card-actions">
         <a class="btn btn-sm btn-emerald" href="{{ url_for('syllabus_navigator', grade='Class 12', stream='Science Stream', subject='Physics') }}">Open Science Stream</a>
@@ -80,7 +192,7 @@
       <div>
         <span class="badge badge-amber">Class 11 &amp; 12 • Stream 2</span>
         <h3>📊 Commerce Stream</h3>
-        <p>Accountancy (Part 1 &amp; 2), Business Studies (Part 1 &amp; 2), Microeconomics &amp; Macroeconomics, Mathematics, English.</p>
+        <p>Accountancy (Part 1 &amp; 2), Business Studies (Part 1 &amp; 2), Microeconomics &amp; Macroeconomics, Mathematics.</p>
       </div>
       <div class="card-actions">
         <a class="btn btn-sm btn-accent" href="{{ url_for('syllabus_navigator', grade='Class 12', stream='Commerce Stream', subject='Accountancy & Commerce') }}">Open Commerce Stream</a>
@@ -91,7 +203,7 @@
       <div>
         <span class="badge">Class 11 &amp; 12 • Stream 3</span>
         <h3>🏛️ Arts &amp; Humanities Stream</h3>
-        <p>History (Parts 1, 2 &amp; 3), Geography, Political Science, Economics, Sociology, Psychology, Kannada &amp; English Literature.</p>
+        <p>History (Parts 1, 2 &amp; 3), Geography, Political Science, Sociology, Psychology, Economics, Literature.</p>
       </div>
       <div class="card-actions">
         <a class="btn btn-sm" href="{{ url_for('syllabus_navigator', grade='Class 12', stream='Arts & Humanities Stream', subject='History') }}">Open Arts Stream</a>
@@ -100,41 +212,119 @@
   </div>
 </section>
 
-<section class="grid" style="margin-top:24px;">
-  <article class="card">
+<!-- FEATURED FULL TEXTBOOK PDFS -->
+<section style="margin-top:30px;">
+  <div class="page-head">
     <div>
-      <span class="badge badge-emerald">Full Multi-Page Books</span>
-      <h3>📚 Official Part 1 &amp; Part 2 PDFs</h3>
-      <p>Download complete merged NCERT &amp; State textbooks (hundreds of pages), plus convert chapters between English, Kannada, Hindi, and 9 more languages.</p>
+      <h2 style="margin:0;color:var(--primary);">📚 Featured Full Official Textbook PDFs (Part 1 &amp; Part 2)</h2>
+      <p>Multi-hundred-page government syllabus textbooks ready for online reading, language conversion, and PDF download</p>
     </div>
-    <div class="card-actions">
-      <a class="btn btn-sm" href="{{ url_for('dashboard') }}">Browse All {{ stats.books }} Books</a>
+    <a class="btn btn-sm btn-outline" href="{{ url_for('dashboard') }}">View All {{ stats.books }} Books →</a>
+  </div>
+  <div class="grid">
+    {% for b in featured_books %}
+      <article class="card">
+        <div>
+          <div class="badges">
+            <span class="badge">{{ b.language }}</span>
+            <span class="badge badge-emerald">{{ b.grade }}</span>
+            <span class="badge badge-amber">{{ b.subject }}</span>
+          </div>
+          <h3 style="margin-top:8px;">{{ b.title }}</h3>
+          <p><strong>Board:</strong> {{ b.board }}</p>
+          <p><strong>Stream:</strong> {{ b.stream }}</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-sm" href="{{ url_for('book_detail', book_id=b.id) }}">📖 Read</a>
+          {% if b.full_pdf_url %}
+            <a class="btn btn-sm btn-emerald" href="{{ b.full_pdf_url }}" target="_blank" rel="noopener">📥 Full PDF</a>
+          {% else %}
+            <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_book', book_id=b.id, format='pdf') }}">⬇ PDF</a>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- LIVE KAGGLE STATE-WISE GOVERNMENT SCHOOL DATA -->
+<section style="margin-top:30px;">
+  <div class="page-head">
+    <div>
+      <h2 style="margin:0;color:var(--primary);">🗺️ Live Kaggle State-Wise Government School Statistics (Sample of {{ stats.states }} States)</h2>
+      <p>Real metrics from Kaggle <code>indian-states-education-statistics</code> mapped to State Boards &amp; Regional Mediums</p>
     </div>
+    <a class="btn btn-sm btn-outline" href="{{ url_for('states_explorer') }}">Explore All {{ stats.states }} States →</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>State</th>
+          <th>Government Board</th>
+          <th>Primary Medium</th>
+          <th>Govt Schools</th>
+          <th>Library %</th>
+          <th>Computer %</th>
+          <th>Internet %</th>
+          <th>Total Enrollment</th>
+          <th>Syllabus</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in top_states %}
+          <tr>
+            <td><strong>{{ s.state_name }}</strong></td>
+            <td>{{ s.board_name }}</td>
+            <td><span class="badge">{{ s.primary_language }}</span></td>
+            <td>{{ "{:,}".format(s.govt_schools_total) }}</td>
+            <td>{{ s.govt_library_pct }}%</td>
+            <td>{{ s.govt_computer_pct }}%</td>
+            <td>{{ s.govt_internet_pct }}%</td>
+            <td>{{ "{:,}".format(s.total_enrollment) }}</td>
+            <td><a class="btn btn-sm btn-outline" href="{{ url_for('syllabus_navigator', state=s.state_name) }}">Open</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- PREVIOUS PAPERS, QUIZZES, VIDEOS & NOTIFICATIONS -->
+<section class="grid-2" style="margin-top:30px;">
+  <article class="card">
+    <div class="page-head" style="margin-bottom:8px;">
+      <h3 style="margin:0;">📝 Recent Board &amp; Model Question Papers</h3>
+      <a href="{{ url_for('previous_papers') }}" class="btn btn-sm btn-outline">All Papers</a>
+    </div>
+    {% for p in sample_papers %}
+      <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <strong>{{ p.title }}</strong><br>
+          <small style="color:var(--muted);">{{ p.state_name }} • {{ p.grade }} • {{ p.language }} ({{ p.exam_year }})</small>
+        </div>
+        <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_paper_pdf', paper_id=p.id) }}">⬇ PDF</a>
+      </div>
+    {% endfor %}
   </article>
 
   <article class="card">
-    <div>
-      <span class="badge badge-amber">SSLC / PUC / CBSE</span>
-      <h3>📝 Previous Year Papers &amp; Quizzes</h3>
-      <p>Practice 80-mark KSEAB SSLC, CBSE Class 10 &amp; 12, UPMSP, and SSC previous question papers with marking schemes and interactive MCQs.</p>
+    <div class="page-head" style="margin-bottom:8px;">
+      <h3 style="margin:0;">▶ Video Lessons, Quizzes &amp; Official Notices</h3>
+      <a href="{{ url_for('quizzes') }}" class="btn btn-sm btn-outline">All Quizzes</a>
     </div>
-    <div class="card-actions">
-      <a class="btn btn-sm" href="{{ url_for('previous_papers') }}">Question Papers</a>
-      <a class="btn btn-sm btn-outline" href="{{ url_for('quizzes') }}">Quizzes</a>
-    </div>
-  </article>
-
-  <article class="card">
-    <div>
-      <span class="badge">📢 Official Board Notices</span>
-      <h3>🔔 Latest Announcements</h3>
-      {% for n in recent_notifications[:3] %}
-        <p style="margin-top:6px;"><strong>• {{ n.title }}</strong><br><small>{{ n.message }}</small></p>
-      {% endfor %}
-    </div>
-    <div class="card-actions">
-      <a class="btn btn-sm btn-outline" href="{{ url_for('about_page') }}">About Platform</a>
-    </div>
+    {% for qz in sample_quizzes %}
+      <div style="padding:7px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <span class="badge">{{ qz.language }}</span> <strong>{{ qz.title }}</strong>
+        </div>
+        <a class="btn btn-sm" href="{{ url_for('take_quiz', quiz_id=qz.id) }}">Start</a>
+      </div>
+    {% endfor %}
+    <h4 style="margin:14px 0 6px;color:var(--primary);">📢 Admin Notices</h4>
+    {% for n in recent_notifications[:3] %}
+      <p style="margin:4px 0;"><strong>• {{ n.title }}</strong> <small style="color:var(--muted);">— {{ n.message }}</small></p>
+    {% endfor %}
   </article>
 </section>
 {% endblock %}
