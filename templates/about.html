@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero" style="grid-template-columns:1fr;">
+  <div>
+    <span class="hero-tag">🏛️ Complete 4-Page Project Documentation • Classes 6 to 12 • 36 States &amp; UTs</span>
+    <h1>About Digital Library &amp; Knowledge Sharing Platform for Government Schools</h1>
+    <p>An open, multilingual digital education ecosystem eliminating language barriers, textbook shortages, and scattered study materials across India's government schools.</p>
+    <div class="lang-pills" style="margin-top:14px;">
+      <a class="lang-pill" href="#page-1">Page 1: Mission &amp; Problems</a>
+      <a class="lang-pill" href="#page-2">Page 2: Resources &amp; Datasets</a>
+      <a class="lang-pill" href="#page-3">Page 3: Architecture &amp; Portals</a>
+      <a class="lang-pill" href="#page-4">Page 4: Features &amp; Roadmap</a>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 1 -->
+<article id="page-1" class="card" style="margin-top:26px;border-top:5px solid var(--primary);padding:28px;">
+  <span class="badge">Page 1 of 4</span>
+  <h2 style="font-size:24px;margin-top:8px;">1. Mission, Objectives &amp; Problems Addressed</h2>
+  <p style="font-size:15px;color:var(--text);">
+    Millions of students studying in Indian government schools learn best in their mother tongue—such as <strong>Kannada, Hindi, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati, Odia, Punjabi, or Urdu</strong>—yet quality digital study materials, technical guides, video lessons, and exam practice tools are overwhelmingly scattered or available only in English.
+  </p>
+
+  <div class="grid-2" style="margin-top:14px;">
+    <div>
+      <h3>Seven Core Challenges Solved</h3>
+      <ul style="color:var(--muted);line-height:1.8;">
+        <li><strong>Language Barrier:</strong> Students can read and convert chapters between English, Kannada, Hindi, and 9 more regional languages.</li>
+        <li><strong>Lack of Regional Textbooks:</strong> Direct access to Karnataka DSERT/KTBS, Samacheer Kalvi, Balbharati, WBBSE, GCERT, OSEPA, PSEB, JKBOSE, and NCERT multilingual syllabi.</li>
+        <li><strong>Limited Digital Learning:</strong> Lightweight downloadable PDFs and TXT study packs work even in rural government schools with low internet connectivity.</li>
+        <li><strong>Unavailability of Translated Content:</strong> Built-in Gemini AI &amp; bilingual glossary translation converts any subject (like Social Science or Science) on demand.</li>
+        <li><strong>Scattered Resources:</strong> Unifies e-books, unit/chapter syllabi, previous question papers, flashcards, video lessons, quizzes, and an AI tutor into one centralized platform.</li>
+        <li><strong>Technical Subject Difficulty:</strong> Interactive blackboard slides with voice narration simplify Mathematics, Science, Physics, Chemistry, and Python Programming.</li>
+        <li><strong>Limited Regional Videos:</strong> Dedicated video lessons across all 12 Indian languages.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Six Core Platform Objectives</h3>
+      <ol style="color:var(--muted);line-height:1.8;">
+        <li><strong>Centralized Repository:</strong> Single verified portal for Classes 6 to 12 government school materials across all 36 States &amp; UTs.</li>
+        <li><strong>12-Language Multilingual Support:</strong> Exceeds the 10-language minimum with full RTL support for Urdu and Indic script typography.</li>
+        <li><strong>Precision Search &amp; Filtering:</strong> Search by keyword, title, author, state, board, class (6–12), stream (Science/Commerce/Arts), subject, and unit.</li>
+        <li><strong>Student-First User Experience:</strong> Separate portals for Students, Teachers, and Administrators, plus a personal Study Hub &amp; Flashcards.</li>
+        <li><strong>Read Online &amp; Download Full PDFs:</strong> Multi-hundred-page official Part 1 &amp; Part 2 textbooks alongside chapter-level Unicode PDFs.</li>
+        <li><strong>Strict Government-Syllabus Governance:</strong> Only verified NCERT, DSERT/KTBS, and SCERT state-board materials are permitted; only Admins can publish official syllabi and broadcast updates.</li>
+      </ol>
+    </div>
+  </div>
+</article>
+
+<!-- PAGE 2 -->
+<article id="page-2" class="card" style="margin-top:26px;border-top:5px solid var(--emerald);padding:28px;">
+  <span class="badge badge-emerald">Page 2 of 4</span>
+  <h2 style="font-size:24px;margin-top:8px;">2. Complete Resources, Datasets &amp; Syllabus Inventory</h2>
+  <p style="font-size:15px;color:var(--text);">
+    Unlike prototype apps with static placeholders, this platform ingests real educational datasets from <strong>Kaggle</strong>, official <strong>NCERT Textbook Catalogs</strong>, <strong>Full Merged Part 1 &amp; Part 2 PDFs</strong>, and <strong>State Board (Karnataka DSERT/KTBS/KSEAB &amp; SCERT)</strong> blueprints.
+  </p>
+
+  <div class="table-wrap" style="margin-top:14px;">
+    <table>
+      <thead>
+        <tr><th>Resource Category</th><th>Source / Origin</th><th>Coverage in Database</th><th>Student Benefit</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>State Infrastructure &amp; Boards</strong></td><td>Kaggle: <code>indian-states-education-statistics</code></td><td><strong>{{ totals.states }}</strong> States &amp; UTs</td><td>Tracks Govt schools, library %, computer %, internet %, enrollment &amp; board info</td></tr>
+        <tr><td><strong>NCERT Curriculum Q&amp;A</strong></td><td>Kaggle: <code>shikshaedge</code>, <code>ncert-qa</code>, <code>ncert-instructions</code>, <code>evs-class-v</code></td><td><strong>301</strong> cleaned Q&amp;A items</td><td>Powers Search, Flashcards, and AI Tutor syllabus grounding</td></tr>
+        <tr><td><strong>Class 6–12 Chapter Catalog</strong></td><td>GitHub NCERT Catalogs (<code>manisoni28/books</code> &amp; <code>ncert-downloader</code>)</td><td><strong>{{ totals.chapters }}</strong> Chapters</td><td>Complete Class-wise, Subject-wise &amp; Unit-wise syllabus trees</td></tr>
+        <tr><td><strong>Full Textbook PDFs</strong></td><td>Merged NCERT Part 1 &amp; Part 2 Repositories + State Portals</td><td><strong>{{ totals.books }}</strong> Books (58+ full multi-page PDFs)</td><td>Direct download of complete 200–600 page Part 1 &amp; Part 2 books</td></tr>
+        <tr><td><strong>Previous &amp; Model Papers</strong></td><td>KSEAB SSLC, CBSE, UPMSP, Maharashtra SSC Blueprints</td><td><strong>{{ totals.papers }}</strong> Multi-section Papers</td><td>80-mark / 70-mark exam practice with marking schemes</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2" style="margin-top:16px;">
+    <div style="background:#f8fafc;padding:16px;border-radius:10px;border:1px solid var(--border);">
+      <h3 style="margin-top:0;">Classes 6 to 10 (All States)</h3>
+      <p>Every state includes: <strong>State/Regional Language</strong> (e.g., Karnataka <em>Siri/Tili Kannada</em>), <strong>English</strong>, <strong>Hindi</strong>, <strong>Mathematics</strong>, <strong>Science</strong> (Physics, Chemistry, Biology), <strong>Social Science</strong> (Part 1 &amp; Part 2: History, Geography, Civics, Economics), and <strong>Computer Science &amp; ICT</strong>.</p>
+    </div>
+    <div style="background:#f8fafc;padding:16px;border-radius:10px;border:1px solid var(--border);">
+      <h3 style="margin-top:0;">Classes 11 &amp; 12 (3 Streams)</h3>
+      <p><strong>1. Science Stream:</strong> Physics, Chemistry, Mathematics, Biology, Computer Science.<br>
+         <strong>2. Commerce Stream:</strong> Accountancy, Business Studies, Economics, Mathematics.<br>
+         <strong>3. Arts &amp; Humanities Stream:</strong> History, Geography, Political Science, Sociology, Psychology, Economics, Languages.</p>
+    </div>
+  </div>
+</article>
+
+<!-- PAGE 3 -->
+<article id="page-3" class="card" style="margin-top:26px;border-top:5px solid var(--accent);padding:28px;">
+  <span class="badge badge-amber">Page 3 of 4</span>
+  <h2 style="font-size:24px;margin-top:8px;">3. System Architecture, Role Portals &amp; Gemini AI Tutor</h2>
+  <div class="grid-2" style="margin-top:12px;">
+    <div>
+      <h3>Three Custom Authentication Portals</h3>
+      <ul style="color:var(--muted);line-height:1.8;">
+        <li><strong>Student Portal (<code>/login/student</code>):</strong> Browse syllabi, convert chapter languages, mark completed chapters, save personal revision notes, practice flashcards, take quizzes, and chat with the AI Tutor.</li>
+        <li><strong>Teacher Portal (<code>/login/teacher</code>):</strong> Upload verified government-syllabus notes, PDFs, interactive slide/MP4 video lessons, and MCQ quizzes. Every upload is logged for Admin review.</li>
+        <li><strong>Administrator Portal (<code>/login/admin</code>):</strong> View total registered &amp; live logged-in students, inspect student &amp; teacher activity feeds, add official syllabus units/chapters anytime, and broadcast platform notifications.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Gemini AI Syllabus Tutor &amp; REST API</h3>
+      <ul style="color:var(--muted);line-height:1.8;">
+        <li><strong>Google GenAI SDK (<code>google-genai</code>):</strong> Powered by <code>gemini-2.5-flash</code> configured via <code>.env</code> (<code>GEMINI_API_KEY</code>) or the in-app Chatbot settings panel.</li>
+        <li><strong>Syllabus-Grounded RAG:</strong> Retrieves matching SQLite chapters, teacher relation notes, previous papers, and Kaggle Q&amp;A before generating answers, with automatic offline fallback if no key is active.</li>
+        <li><strong>Full REST API (<code>/api/*</code>):</strong> JSON endpoints for languages, states, syllabus units/chapters, books, videos, quizzes, previous papers, translations, notifications, and chat.</li>
+      </ul>
+    </div>
+  </div>
+</article>
+
+<!-- PAGE 4 -->
+<article id="page-4" class="card" style="margin-top:26px;border-top:5px solid #4f46e5;padding:28px;">
+  <span class="badge" style="background:#e0e7ff;color:#3730a3;">Page 4 of 4</span>
+  <h2 style="font-size:24px;margin-top:8px;">4. Complete Digital Library Features &amp; Academic Roadmap</h2>
+  <div class="grid" style="margin-top:12px;">
+    <div>
+      <h3>Student Learning Suite</h3>
+      <p>• <strong>My Study Hub (<code>/student/hub</code>):</strong> Tracks completed chapters, personal revision notes, saved book bookmarks, and quiz score history.<br>
+         • <strong>Smart Flashcards (<code>/flashcards</code>):</strong> Flip-card revision deck across Classes 6–12.<br>
+         • <strong>Live Language Converter:</strong> One-click English ↔ Kannada ↔ Hindi ↔ 12-language conversion inside any chapter or book.</p>
+    </div>
+    <div>
+      <h3>Accessibility &amp; Offline Support</h3>
+      <p>• <strong>Unicode PDF Export:</strong> Server-side PDF generation supporting Devanagari, Kannada, Tamil, Telugu, Bengali, Malayalam, Gujarati, Odia, and Gurmukhi scripts.<br>
+         • <strong>Text Study Packs:</strong> Ultra-lightweight <code>.txt</code> downloads for low-bandwidth rural areas.<br>
+         • <strong>Voice Narration:</strong> Browser Web Speech API narration inside interactive video slides.</p>
+    </div>
+    <div>
+      <h3>Future Expansion Roadmap</h3>
+      <p>• Direct DIKSHA &amp; KTBS OER API sync when state portals expose open JSON feeds.<br>
+         • Offline Progressive Web App (PWA) caching for village school computer labs.<br>
+         • Teacher peer-review badges and district-level student leaderboard analytics.</p>
+    </div>
+  </div>
+</article>
+{% endblock %}

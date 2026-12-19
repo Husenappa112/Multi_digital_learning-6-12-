@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-box" style="border-top:4px solid var(--emerald);">
+  <div class="lang-pills" style="margin-top:0;justify-content:center;">
+    <a class="lang-pill" href="{{ url_for('login') }}">🎓 Student Login</a>
+    <a class="lang-pill active" href="{{ url_for('login_teacher') }}">👩‍🏫 Teacher Login</a>
+    <a class="lang-pill" href="{{ url_for('login_admin') }}">🏛️ Admin Login</a>
+  </div>
+
+  <h1 style="margin-top:10px;color:var(--emerald);">👩‍🏫 Custom Teacher Login Portal</h1>
+  <p style="color:var(--muted);margin-bottom:18px;">Teachers can upload study notes, chapter relations, educational videos, and quizzes for government school students.</p>
+
+  <form method="post">
+    <div class="form-group">
+      <label>Teacher Email</label>
+      <input type="email" id="t-email" name="email" required placeholder="teacher@govschool.edu.in">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="t-pass" name="password" required placeholder="Enter password">
+    </div>
+    <button type="submit" class="btn-emerald" style="width:100%;">Login as Teacher</button>
+  </form>
+
+  <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+    <small style="color:var(--muted);">Demo Teacher Account:</small><br>
+    <button type="button" class="btn-sm btn-outline" style="margin-top:6px;" onclick="document.getElementById('t-email').value='teacher@govschool.edu.in';document.getElementById('t-pass').value='teacher123'">
+      Fill Demo Teacher (Meenakshi Devi)
+    </button>
+  </div>
+
+  <p style="margin-top:16px;font-size:14px;">New government teacher? <a href="{{ url_for('register') }}">Register as Teacher</a></p>
+</div>
+{% endblock %}

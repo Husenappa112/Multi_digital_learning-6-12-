@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>📚 Multilingual Government Syllabus E-Library</h1>
+    <p>Centralized NCERT, DSERT, and State Board textbooks &amp; study materials across 12 Indian languages.</p>
+  </div>
+  {% if session.get('user_id') %}
+    <div>
+      <a class="btn btn-sm {{ 'btn-accent' if saved_only else 'btn-outline' }}" href="{{ url_for('dashboard', saved=0 if saved_only else 1) }}">
+        ⭐ {{ 'Showing Saved Books' if saved_only else 'My Saved Books' }}
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+<div class="lang-pills">
+  <a class="lang-pill {{ 'active' if language == 'All' else '' }}" href="{{ url_for('dashboard', q=q, state=state, grade=grade, subject=subject) }}">All (12)</a>
+  {% for lang in all_languages %}
+    <a class="lang-pill {{ 'active' if language == lang.name else '' }}" href="{{ url_for('dashboard', language=lang.name, q=q, state=state, grade=grade, subject=subject) }}">
+      {{ lang.native_name }}
+    </a>
+  {% endfor %}
+</div>
+
+<form method="get" class="filter-panel">
+  <div class="filter-grid">
+    <input type="text" name="q" value="{{ q }}" placeholder="{{ ui.search_placeholder }}">
+
+    <select name="language">
+      <option value="All">All Languages (12)</option>
+      {% for lang in all_languages %}
+        <option value="{{ lang.name }}" {% if language == lang.name %}selected{% endif %}>{{ lang.native_name }} ({{ lang.name }})</option>
+      {% endfor %}
+    </select>
+
+    <select name="state">
+      <option value="All">All States (36)</option>
+      {% for st in states %}
+        <option value="{{ st }}" {% if state == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="grade">
+      <option value="All">All Classes (6–12)</option>
+      {% for g in grades %}
+        <option value="{{ g }}" {% if grade == g %}selected{% endif %}>{{ g }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="subject">
+      <option value="All">All Subjects</option>
+      {% for s in subjects %}
+        <option value="{{ s }}" {% if subject == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit">🔍 Filter</button>
+  </div>
+</form>
+
+<p style="color:var(--muted);font-size:14px;">Showing <strong>{{ books|length }}</strong> verified government-syllabus resource(s).</p>
+
+<div class="grid">
+  {% for b in books %}
+    <article class="card">
+      <div>
+        <div class="badges">
+          <span class="badge">{{ b.language }}</span>
+          <span class="badge badge-emerald">{{ b.grade }}</span>
+          <span class="badge badge-amber">{{ b.subject }}</span>
+          <span class="badge" style="background:#f1f5f9;color:#334155;">{{ b.resource_type }}</span>
+        </div>
+        <h2 style="margin-top:10px;">{{ b.title }}</h2>
+        <p><strong>Board:</strong> {{ b.board }} ({{ b.state_name }})</p>
+        <p><strong>Author:</strong> {{ b.author }}</p>
+        <p style="margin-top:8px;">{{ b.description }}</p>
+        <p style="margin-top:8px;font-size:12px;color:#64748b;">
+          Source: {{ b.source_dataset }} • 👁 {{ b.views_count }} • ⬇ {{ b.downloads_count }}
+        </p>
+      </div>
+
+      <div class="card-actions">
+        <a class="btn btn-sm" href="{{ url_for('book_detail', book_id=b.id) }}">📖 {{ ui.read_online }}</a>
+        {% if b.full_pdf_url %}
+          <a class="btn btn-sm btn-accent" href="{{ b.full_pdf_url }}" target="_blank" rel="noopener">📥 Full Book PDF</a>
+        {% endif %}
+        <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_book', book_id=b.id, format='pdf') }}">⬇ PDF</a>
+        <a class="btn btn-sm btn-outline" href="{{ url_for('api.download_book', book_id=b.id, format='txt') }}">TXT</a>
+        {% if session.get('user_id') %}
+          <form method="post" action="{{ url_for('toggle_bookmark', book_id=b.id) }}" style="margin:0;">
+            <button type="submit" class="btn-sm btn-outline" title="Save Bookmark">
+              {{ '★ Saved' if b.id in bookmarked_ids else '☆ Save' }}
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </article>
+  {% else %}
+    <div class="card" style="grid-column:1/-1;">
+      <h3>No matching government syllabus books found</h3>
+      <p>Try clearing filters or switching language/state. Teachers can also upload regional-language study materials from the Teacher Upload tab.</p>
+      <div class="card-actions">
+        <a class="btn btn-sm" href="{{ url_for('dashboard') }}">Reset Filters</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

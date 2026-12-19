@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>🗺️ State-Wise Government Syllabus &amp; Kaggle Education Database</h1>
+    <p>All 36 Indian States &amp; Union Territories mapped to official SCERT/DSERT/NCERT boards and real Kaggle infrastructure metrics.</p>
+  </div>
+  <form method="get" style="display:flex;gap:8px;">
+    <input name="q" value="{{ q }}" placeholder="Search state, board, or language..." style="width:240px;">
+    <button type="submit">Search</button>
+  </form>
+</div>
+
+{% if active_state %}
+  <article class="card" style="margin-bottom:24px;border-left:5px solid var(--accent);">
+    <div class="page-head" style="margin-bottom:6px;">
+      <div>
+        <span class="badge badge-emerald">{{ active_state.board_code }}</span>
+        <h2 style="margin-top:6px;">{{ active_state.state_name }} — {{ active_state.board_name }}</h2>
+      </div>
+      <a href="{{ url_for('dashboard', state=active_state.state_name) }}" class="btn btn-sm">Open {{ active_state.state_name }} E-Books →</a>
+    </div>
+    <p>{{ active_state.syllabus_overview }}</p>
+    <p><strong>Primary Medium:</strong> {{ active_state.primary_language }} |
+       <strong>Govt Schools:</strong> {{ "{:,}".format(active_state.govt_schools_total) }} |
+       <strong>Library Availability:</strong> {{ active_state.govt_library_pct }}% |
+       <strong>Computer Availability:</strong> {{ active_state.govt_computer_pct }}% |
+       <strong>Internet Availability:</strong> {{ active_state.govt_internet_pct }}%</p>
+    {% if state_books %}
+      <div class="grid" style="margin-top:12px;">
+        {% for b in state_books[:6] %}
+          <div class="card" style="padding:14px;">
+            <span class="badge">{{ b.language }} • {{ b.grade }}</span>
+            <h3 style="font-size:15px;">{{ b.title }}</h3>
+            <a class="btn btn-sm btn-outline" href="{{ url_for('book_detail', book_id=b.id) }}">Read Book</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </article>
+{% endif %}
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>State / UT</th>
+        <th>Government Syllabus Board</th>
+        <th>Primary Language</th>
+        <th>Govt Schools</th>
+        <th>Govt Library % (Kaggle)</th>
+        <th>Computer %</th>
+        <th>Internet %</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in states %}
+        <tr>
+          <td><strong>{{ s.state_name }}</strong></td>
+          <td>{{ s.board_name }}<br><small style="color:var(--muted);">{{ s.board_code }}</small></td>
+          <td><span class="badge">{{ s.primary_language }}</span></td>
+          <td>{{ "{:,}".format(s.govt_schools_total) }}</td>
+          <td>
+            {{ s.govt_library_pct }}%
+            <div class="bar-track"><div class="bar-fill" style="width:{{ s.govt_library_pct }}%"></div></div>
+          </td>
+          <td>
+            {{ s.govt_computer_pct }}%
+            <div class="bar-track"><div class="bar-fill blue" style="width:{{ s.govt_computer_pct }}%"></div></div>
+          </td>
+          <td>
+            {{ s.govt_internet_pct }}%
+            <div class="bar-track"><div class="bar-fill amber" style="width:{{ s.govt_internet_pct }}%"></div></div>
+          </td>
+          <td>
+            <a class="btn btn-sm btn-outline" href="{{ url_for('states_explorer', state=s.state_name) }}">Syllabus</a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p style="margin-top:12px;font-size:12.5px;color:var(--muted);">
+  Data Source: Kaggle Dataset <code>jiteshkumarsahoo/indian-states-education-statistics</code> merged with NCERT/SCERT/DSERT State Board Syllabus mappings.
+</p>
+{% endblock %}

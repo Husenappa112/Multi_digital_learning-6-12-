@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-box" style="border-top:4px solid var(--accent);">
+  <div class="lang-pills" style="margin-top:0;justify-content:center;">
+    <a class="lang-pill" href="{{ url_for('login') }}">🎓 Student Login</a>
+    <a class="lang-pill" href="{{ url_for('login_teacher') }}">👩‍🏫 Teacher Login</a>
+    <a class="lang-pill active" href="{{ url_for('login_admin') }}">🏛️ Admin Login</a>
+  </div>
+
+  <h1 style="margin-top:10px;color:#b45309;">🏛️ Administrator Login Portal</h1>
+  <p style="color:var(--muted);margin-bottom:18px;">State Board / Platform Admin portal to monitor registered &amp; logged-in students, inspect teacher activities, add official syllabi, and publish notifications.</p>
+
+  <form method="post">
+    <div class="form-group">
+      <label>Administrator Email</label>
+      <input type="email" id="a-email" name="email" required placeholder="admin@govschool.edu.in">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="a-pass" name="password" required placeholder="Enter password">
+    </div>
+    <button type="submit" class="btn-accent" style="width:100%;">Login as Administrator</button>
+  </form>
+
+  <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+    <small style="color:var(--muted);">Demo Admin Account:</small><br>
+    <button type="button" class="btn-sm btn-outline" style="margin-top:6px;" onclick="document.getElementById('a-email').value='admin@govschool.edu.in';document.getElementById('a-pass').value='admin123'">
+      Fill Demo Admin (State Syllabus Admin)
+    </button>
+  </div>
+</div>
+{% endblock %}

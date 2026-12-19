@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>🔍 Global Library Search</h1>
+    <p>Search results across Class 6–12 Syllabus Chapters, Full Textbook PDFs, Previous Papers, Video Lessons, Quizzes, and State Boards.</p>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('global_search') }}" class="filter-panel">
+  <div style="display:flex;gap:10px;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search e.g. Social Science, Karnataka, Photosynthesis, Class 10, Rational Numbers, Physics...">
+    <button type="submit">🔍 Search All</button>
+  </div>
+</form>
+
+{% if q %}
+  <p style="color:var(--muted);">Showing matches for <strong>"{{ q }}"</strong>:</p>
+
+  <h2 style="color:var(--primary);">📖 Syllabus Chapters ({{ results.chapters|length }})</h2>
+  <div class="grid">
+    {% for ch in results.chapters %}
+      <article class="card">
+        <div>
+          <span class="badge">{{ ch.grade }} • {{ ch.subject }}</span>
+          <h3 style="margin-top:8px;">Ch {{ ch.chapter_number }}: {{ ch.chapter_title }}</h3>
+          <p>{{ ch.unit_title }} ({{ ch.state_scope }})</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-sm" href="{{ url_for('chapter_detail', chapter_id=ch.id) }}">Study Notes</a>
+          <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_chapter_pdf', chapter_id=ch.id) }}">⬇ Chapter PDF</a>
+        </div>
+      </article>
+    {% else %}
+      <p style="color:var(--muted);">No matching chapters found.</p>
+    {% endfor %}
+  </div>
+
+  <h2 style="color:var(--primary);margin-top:26px;">📚 Full Textbooks &amp; E-Books ({{ results.books|length }})</h2>
+  <div class="grid">
+    {% for b in results.books %}
+      <article class="card">
+        <div>
+          <span class="badge">{{ b.language }} • {{ b.grade }}</span>
+          <h3 style="margin-top:8px;">{{ b.title }}</h3>
+          <p>{{ b.board }}</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-sm" href="{{ url_for('book_detail', book_id=b.id) }}">Open</a>
+          {% if b.full_pdf_url %}
+            <a class="btn btn-sm btn-emerald" href="{{ b.full_pdf_url }}" target="_blank" rel="noopener">⬇ Full Book PDF</a>
+          {% else %}
+            <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_book', book_id=b.id, format='pdf') }}">⬇ PDF</a>
+          {% endif %}
+        </div>
+      </article>
+    {% else %}
+      <p style="color:var(--muted);">No matching books found.</p>
+    {% endfor %}
+  </div>
+
+  {% if results.papers %}
+    <h2 style="color:var(--primary);margin-top:26px;">📝 Previous Question Papers ({{ results.papers|length }})</h2>
+    <div class="grid">
+      {% for p in results.papers %}
+        <article class="card">
+          <div>
+            <span class="badge badge-amber">{{ p.state_name }} • {{ p.grade }} • {{ p.exam_year }}</span>
+            <h3 style="margin-top:8px;">{{ p.title }}</h3>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_paper_pdf', paper_id=p.id) }}">⬇ Download Paper PDF</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if results.states %}
+    <h2 style="color:var(--primary);margin-top:26px;">🗺️ Matching State Syllabi ({{ results.states|length }})</h2>
+    <div class="lang-pills">
+      {% for s in results.states %}
+        <a class="lang-pill" href="{{ url_for('syllabus_navigator', state=s.state_name) }}">{{ s.state_name }} — {{ s.board_name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

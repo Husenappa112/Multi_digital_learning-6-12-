@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>📝 Multilingual Government Syllabus Quizzes</h1>
+    <p>Practice MCQ assessments across NCERT, DSERT, Samacheer Kalvi, Balbharati, WBBSE, and SCERT syllabi in 12 languages.</p>
+  </div>
+</div>
+
+<form method="get" class="filter-panel">
+  <div class="filter-grid">
+    <select name="language">
+      <option value="All">All Languages (12)</option>
+      {% for lang in all_languages %}
+        <option value="{{ lang.name }}" {% if language == lang.name %}selected{% endif %}>{{ lang.native_name }} ({{ lang.name }})</option>
+      {% endfor %}
+    </select>
+    <select name="state">
+      <option value="All">All States</option>
+      {% for st in states %}
+        <option value="{{ st }}" {% if state == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+    <select name="grade">
+      <option value="All">All Classes</option>
+      {% for g in grades %}
+        <option value="{{ g }}" {% if grade == g %}selected{% endif %}>{{ g }}</option>
+      {% endfor %}
+    </select>
+    <select name="subject">
+      <option value="All">All Subjects</option>
+      {% for s in subjects %}
+        <option value="{{ s }}" {% if subject == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <div></div>
+    <button type="submit">🔍 Filter</button>
+  </div>
+</form>
+
+<div class="grid">
+  {% for qz in quizzes %}
+    <article class="card">
+      <div>
+        <div class="badges">
+          <span class="badge">{{ qz.language }}</span>
+          <span class="badge badge-emerald">{{ qz.grade }}</span>
+          <span class="badge badge-amber">{{ qz.subject }}</span>
+        </div>
+        <h2 style="margin-top:8px;">{{ qz.title }}</h2>
+        <p><strong>Board:</strong> {{ qz.board }} ({{ qz.state_name }})</p>
+        <p style="margin-top:6px;">{{ qz.description }}</p>
+        <p style="margin-top:8px;font-size:12.5px;color:#64748b;">
+          Questions: <strong>{{ qz.question_count }}</strong> • Source: {{ qz.source_dataset }}
+        </p>
+      </div>
+      <div class="card-actions">
+        <a class="btn btn-sm" href="{{ url_for('take_quiz', quiz_id=qz.id) }}">{{ ui.take_quiz }} →</a>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+
+{% if attempts %}
+<section style="margin-top:32px;">
+  <h2 style="color:var(--primary);">📊 Your Recent Quiz Scores</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Quiz</th><th>Language</th><th>Score</th><th>Percentage</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for a in attempts %}
+          <tr>
+            <td>{{ a.quiz_title }}</td>
+            <td><span class="badge">{{ a.language }}</span></td>
+            <td>{{ a.score }} / {{ a.total_questions }}</td>
+            <td><strong>{{ a.percentage }}%</strong></td>
+            <td>{{ a.attempted_at }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="hero-tag">🏛️ {{ ui.govt_only_badge }} • Classes 6 to 12 • 36 States &amp; UTs</span>
+    <h1>{{ ui.hero_title }}</h1>
+    <p>{{ ui.hero_sub }}</p>
+
+    <!-- Global Home Search Bar -->
+    <form method="get" action="{{ url_for('global_search') }}" style="display:flex;gap:8px;margin-bottom:18px;background:rgba(255,255,255,0.14);padding:8px;border-radius:12px;border:1px solid rgba(255,255,255,0.25);">
+      <input type="text" name="q" required placeholder="Search Class 6–12 syllabus, Social Science, Science, Karnataka, PDFs, previous papers..." style="background:#fff;border:0;flex:1;">
+      <button type="submit" class="btn btn-accent">🔍 Search All</button>
+    </form>
+
+    <div class="hero-actions">
+      <a class="btn btn-accent" href="{{ url_for('syllabus_navigator') }}">📖 Class 6–12 Syllabus</a>
+      <a class="btn btn-emerald" href="{{ url_for('dashboard') }}">📚 Full Textbooks &amp; PDFs</a>
+      <a class="btn" style="background:rgba(255,255,255,0.18);" href="{{ url_for('previous_papers') }}">📝 Previous Papers</a>
+      <a class="btn" style="background:rgba(255,255,255,0.18);" href="{{ url_for('chatbot_page') }}">🤖 Gemini AI Tutor</a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-tile">
+      <strong>{{ stats.syllabus_chapters }}</strong>
+      <span>Class 6–12 Chapters</span>
+    </div>
+    <div class="stat-tile">
+      <strong>{{ stats.languages }}</strong>
+      <span>Indian Languages</span>
+    </div>
+    <div class="stat-tile">
+      <strong>{{ stats.books }}</strong>
+      <span>Govt Textbooks &amp; PDFs</span>
+    </div>
+    <div class="stat-tile">
+      <strong>{{ stats.states }}</strong>
+      <span>States &amp; UTs (Kaggle)</span>
+    </div>
+  </div>
+</section>
+
+<section style="margin-top:26px;">
+  <h2 style="color:var(--primary);margin-bottom:8px;">🌐 Choose Your Learning Language (12 Government Mediums)</h2>
+  <div class="lang-pills">
+    {% for lang in all_languages %}
+      <a class="lang-pill" href="{{ url_for('dashboard', language=lang.name) }}">
+        {{ lang.native_name }} <small style="color:var(--muted);">({{ lang.name }})</small>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section style="margin-top:24px;">
+  <h2 style="color:var(--primary);margin-bottom:8px;">🎓 Class 6–10 &amp; Senior Secondary 3 Streams (Class 11 &amp; 12)</h2>
+  <div class="grid">
+    <article class="card">
+      <div>
+        <span class="badge">Classes 6–10</span>
+        <h3>📘 State &amp; NCERT Foundation</h3>
+        <p>Subject-wise &amp; unit-wise syllabi for Kannada, English, Hindi, Mathematics, Science, Social Science (Part 1 &amp; Part 2), and Computer ICT.</p>
+      </div>
+      <div class="card-actions">
+        <a class="btn btn-sm" href="{{ url_for('syllabus_navigator', state='Karnataka', grade='Class 6', subject='Social Science') }}">Open Class 6–10</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <span class="badge badge-emerald">Class 11 &amp; 12 • Stream 1</span>
+        <h3>🔬 Science Stream</h3>
+        <p>Physics (Part 1 &amp; 2), Chemistry (Part 1 &amp; 2), Mathematics (Part 1 &amp; 2), Biology, Computer Science (Python &amp; SQL), English.</p>
+      </div>
+      <div class="card-actions">
+        <a class="btn btn-sm btn-emerald" href="{{ url_for('syllabus_navigator', grade='Class 12', stream='Science Stream', subject='Physics') }}">Open Science Stream</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <span class="badge badge-amber">Class 11 &amp; 12 • Stream 2</span>
+        <h3>📊 Commerce Stream</h3>
+        <p>Accountancy (Part 1 &amp; 2), Business Studies (Part 1 &amp; 2), Microeconomics &amp; Macroeconomics, Mathematics, English.</p>
+      </div>
+      <div class="card-actions">
+        <a class="btn btn-sm btn-accent" href="{{ url_for('syllabus_navigator', grade='Class 12', stream='Commerce Stream', subject='Accountancy & Commerce') }}">Open Commerce Stream</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <span class="badge">Class 11 &amp; 12 • Stream 3</span>
+        <h3>🏛️ Arts &amp; Humanities Stream</h3>
+        <p>History (Parts 1, 2 &amp; 3), Geography, Political Science, Economics, Sociology, Psychology, Kannada &amp; English Literature.</p>
+      </div>
+      <div class="card-actions">
+        <a class="btn btn-sm" href="{{ url_for('syllabus_navigator', grade='Class 12', stream='Arts & Humanities Stream', subject='History') }}">Open Arts Stream</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="grid" style="margin-top:24px;">
+  <article class="card">
+    <div>
+      <span class="badge badge-emerald">Full Multi-Page Books</span>
+      <h3>📚 Official Part 1 &amp; Part 2 PDFs</h3>
+      <p>Download complete merged NCERT &amp; State textbooks (hundreds of pages), plus convert chapters between English, Kannada, Hindi, and 9 more languages.</p>
+    </div>
+    <div class="card-actions">
+      <a class="btn btn-sm" href="{{ url_for('dashboard') }}">Browse All {{ stats.books }} Books</a>
+    </div>
+  </article>
+
+  <article class="card">
+    <div>
+      <span class="badge badge-amber">SSLC / PUC / CBSE</span>
+      <h3>📝 Previous Year Papers &amp; Quizzes</h3>
+      <p>Practice 80-mark KSEAB SSLC, CBSE Class 10 &amp; 12, UPMSP, and SSC previous question papers with marking schemes and interactive MCQs.</p>
+    </div>
+    <div class="card-actions">
+      <a class="btn btn-sm" href="{{ url_for('previous_papers') }}">Question Papers</a>
+      <a class="btn btn-sm btn-outline" href="{{ url_for('quizzes') }}">Quizzes</a>
+    </div>
+  </article>
+
+  <article class="card">
+    <div>
+      <span class="badge">📢 Official Board Notices</span>
+      <h3>🔔 Latest Announcements</h3>
+      {% for n in recent_notifications[:3] %}
+        <p style="margin-top:6px;"><strong>• {{ n.title }}</strong><br><small>{{ n.message }}</small></p>
+      {% endfor %}
+    </div>
+    <div class="card-actions">
+      <a class="btn btn-sm btn-outline" href="{{ url_for('about_page') }}">About Platform</a>
+    </div>
+  </article>
+</section>
+{% endblock %}

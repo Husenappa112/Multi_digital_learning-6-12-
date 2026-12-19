@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>👩‍🏫 Teacher Knowledge Sharing &amp; Upload Hub</h1>
+    <p>Contribute verified Government School Syllabus e-books, study notes, video lessons, and quizzes in any of the 12 languages.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Upload E-Book / Notes -->
+  <article class="card">
+    <h2 style="margin-top:0;">📖 Upload Government Syllabus E-Book / Notes</h2>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="upload_kind" value="book">
+      <div class="form-group">
+        <label>Title</label>
+        <input name="title" required placeholder="e.g., ವಿಜ್ಞಾನ ಅಧ್ಯಾಯ 3 — ಲೋಹಗಳು ಮತ್ತು ಅಲೋಹಗಳು">
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group">
+          <label>Author / Teacher Name</label>
+          <input name="author" value="{{ session.user_name }}">
+        </div>
+        <div class="form-group">
+          <label>Resource Type</label>
+          <select name="resource_type">
+            {% for rt in resource_types %}
+              <option value="{{ rt }}">{{ rt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group">
+          <label>Language (12 Supported)</label>
+          <select name="language">
+            {% for lang in all_languages %}
+              <option value="{{ lang.name }}">{{ lang.native_name }} ({{ lang.name }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>State / UT</label>
+          <select name="state_name">
+            {% for st in states %}
+              <option value="{{ st }}">{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group">
+          <label>Government Syllabus Board (Required)</label>
+          <select name="board">
+            {% for b in govt_boards %}
+              <option value="{{ b }}">{{ b }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Class &amp; Subject</label>
+          <div style="display:flex;gap:6px;">
+            <select name="grade">{% for g in grades %}<option>{{ g }}</option>{% endfor %}</select>
+            <select name="subject">{% for s in subjects %}<option>{{ s }}</option>{% endfor %}</select>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Keywords (comma-separated)</label>
+        <input name="keywords" placeholder="e.g., science, metals, kannada, dsert">
+      </div>
+      <div class="form-group">
+        <label>Short Description</label>
+        <textarea name="description" rows="2" required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Study Content / Chapter Text (for Online Reader &amp; PDF export)</label>
+        <textarea name="content_text" rows="5" required placeholder="Paste chapter notes or summary..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Optional File Attachment (.pdf, .txt, .md)</label>
+        <input type="file" name="attachment" accept=".pdf,.txt,.md">
+      </div>
+      <button type="submit" class="btn-emerald">Publish E-Book</button>
+    </form>
+  </article>
+
+  <div style="display:flex;flex-direction:column;gap:20px;">
+    <!-- Upload Video Lesson -->
+    <article class="card">
+      <h2 style="margin-top:0;">▶ Add Educational Video Lesson</h2>
+      <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="upload_kind" value="video">
+        <div class="form-group">
+          <label>Lesson Title</label>
+          <input name="video_title" required>
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <div class="form-group">
+            <label>Language</label>
+            <select name="language">
+              {% for lang in all_languages %}
+                <option value="{{ lang.name }}">{{ lang.native_name }} ({{ lang.name }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>State &amp; Board</label>
+            <select name="state_name">{% for st in states %}<option>{{ st }}</option>{% endfor %}</select>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <div class="form-group">
+            <label>Govt Board</label>
+            <select name="board">{% for b in govt_boards %}<option>{{ b }}</option>{% endfor %}</select>
+          </div>
+          <div class="form-group">
+            <label>Class &amp; Subject</label>
+            <div style="display:flex;gap:6px;">
+              <select name="grade">{% for g in grades %}<option>{{ g }}</option>{% endfor %}</select>
+              <select name="subject">{% for s in subjects %}<option>{{ s }}</option>{% endfor %}</select>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="video_description" rows="2" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Key Blackboard Bullet Points (one per line)</label>
+          <textarea name="slide_bullets" rows="3" placeholder="Point 1&#10;Point 2"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Key Formula / Takeaway</label>
+          <input name="slide_formula" placeholder="e.g., F = m × a">
+        </div>
+        <div class="form-group">
+          <label>Optional Video File (.mp4 / .webm)</label>
+          <input type="file" name="video_file" accept=".mp4,.webm,.ogg">
+        </div>
+        <button type="submit">Publish Video Lesson</button>
+      </form>
+    </article>
+
+    <!-- Upload Quiz -->
+    <article class="card">
+      <h2 style="margin-top:0;">📝 Create Government Syllabus Quiz</h2>
+      <form method="post">
+        <input type="hidden" name="upload_kind" value="quiz">
+        <div class="form-group"><label>Quiz Title</label><input name="quiz_title" required></div>
+        <div class="grid-2" style="gap:10px;">
+          <div class="form-group">
+            <label>Language</label>
+            <select name="language">{% for lang in all_languages %}<option value="{{ lang.name }}">{{ lang.native_name }}</option>{% endfor %}</select>
+          </div>
+          <div class="form-group">
+            <label>Govt Board</label>
+            <select name="board">{% for b in govt_boards %}<option>{{ b }}</option>{% endfor %}</select>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <div class="form-group"><label>State</label><select name="state_name">{% for st in states %}<option>{{ st }}</option>{% endfor %}</select></div>
+          <div class="form-group"><label>Class</label><select name="grade">{% for g in grades %}<option>{{ g }}</option>{% endfor %}</select></div>
+        </div>
+        <div class="form-group"><label>Subject</label><select name="subject">{% for s in subjects %}<option>{{ s }}</option>{% endfor %}</select></div>
+        <div class="form-group"><label>Question Text</label><input name="question_text" required></div>
+        <div class="grid-2" style="gap:8px;">
+          <input name="option_a" placeholder="Option A" required>
+          <input name="option_b" placeholder="Option B" required>
+          <input name="option_c" placeholder="Option C" required>
+          <input name="option_d" placeholder="Option D" required>
+        </div>
+        <div class="grid-2" style="gap:10px;margin-top:8px;">
+          <div class="form-group">
+            <label>Correct Option</label>
+            <select name="correct_option"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+          </div>
+          <div class="form-group">
+            <label>Explanation</label>
+            <input name="explanation" placeholder="Why is this correct?">
+          </div>
+        </div>
+        <button type="submit" class="btn-accent">Publish Quiz</button>
+      </form>
+    </article>
+  </div>
+</div>
+{% endblock %}

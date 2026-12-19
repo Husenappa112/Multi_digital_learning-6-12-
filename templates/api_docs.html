@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>🔌 Government Digital Library REST API</h1>
+    <p>Full JSON REST API powering the frontend, mobile apps, and state education analytics.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Test</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-emerald">GET</span></td><td><code>/api/health</code></td><td>Health &amp; DB row counts</td><td><button type="button" class="btn-sm" data-api-try="/api/health">Try</button></td></tr>
+        <tr><td><span class="badge badge-emerald">GET</span></td><td><code>/api/languages</code></td><td>All 12 supported Indian languages</td><td><button type="button" class="btn-sm" data-api-try="/api/languages">Try</button></td></tr>
+        <tr><td><span class="badge badge-emerald">GET</span></td><td><code>/api/states</code></td><td>36 States/UTs + Kaggle stats &amp; boards</td><td><button type="button" class="btn-sm" data-api-try="/api/states">Try</button></td></tr>
+        <tr><td><span class="badge badge-emerald">GET</span></td><td><code>/api/states/Karnataka</code></td><td>Karnataka DSERT syllabus + stats</td><td><button type="button" class="btn-sm" data-api-try="/api/states/Karnataka">Try</button></td></tr>
+        <tr><td><span class="badge badge-emerald">GET</span></td><td><code>/api/syllabus</code></td><td>Boards, Grades 6–12, Subjects</td><td><button type="button" class="btn-sm" data-api-try="/api/syllabus">Try</button></td></tr>
+        <tr><td><span class="badge badge-emerald">GET</span></td><td><code>/api/syllabus/units?state=Karnataka&amp;grade=Class+6&amp;subject=Science</code></td><td>Class-wise, Subject-wise Units &amp; Chapters</td><td><button type="button" class="btn-sm" data-api-try="/api/syllabus/units?state=Karnataka&grade=Class+6&subject=Science">Try</button></td></tr>
+        <tr><td><span class="badge badge-emerald">GET</span></td><td><code>/api/papers?grade=Class+10</code></td><td>Previous Year &amp; Model Question Papers</td><td><button type="button" class="btn-sm" data-api-try="/api/papers?grade=Class+10">Try</button></td></tr>
+        <tr><td><span class="badge badge-amber">POST</span></td><td><code>/api/chat</code></td><td>Gemini AI / Class 6–12 Syllabus Chatbot</td><td>—</td></tr>
+        <tr><td><span class="badge badge-emerald">GET</span></td><td><code>/api/books?language=Kannada</code></td><td>Search &amp; filter e-books</td><td><button type="button" class="btn-sm" data-api-try="/api/books?language=Kannada">Try</button></td></tr>
+        <tr><td><span class="badge badge-emerald">GET</span></td><td><code>/api/videos</code></td><td>Multilingual interactive video lessons</td><td><button type="button" class="btn-sm" data-api-try="/api/videos">Try</button></td></tr>
+        <tr><td><span class="badge badge-emerald">GET</span></td><td><code>/api/quizzes</code></td><td>Government syllabus quizzes</td><td><button type="button" class="btn-sm" data-api-try="/api/quizzes">Try</button></td></tr>
+        <tr><td><span class="badge badge-emerald">GET</span></td><td><code>/api/kaggle-qa?limit=5</code></td><td>Extracted Kaggle NCERT Q&amp;A</td><td><button type="button" class="btn-sm" data-api-try="/api/kaggle-qa?limit=5">Try</button></td></tr>
+        <tr><td><span class="badge badge-emerald">GET</span></td><td><code>/api/stats</code></td><td>Aggregated Kaggle &amp; library metrics</td><td><button type="button" class="btn-sm" data-api-try="/api/stats">Try</button></td></tr>
+        <tr><td><span class="badge badge-amber">POST</span></td><td><code>/api/books</code></td><td>Create book (Teacher/Admin auth)</td><td>—</td></tr>
+        <tr><td><span class="badge badge-amber">PUT/DEL</span></td><td><code>/api/books/&lt;id&gt;</code></td><td>Update or delete book (Teacher/Admin)</td><td>—</td></tr>
+        <tr><td><span class="badge badge-amber">POST</span></td><td><code>/api/quizzes/&lt;id&gt;/submit</code></td><td>Auto-grade quiz JSON submission</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <article class="card">
+    <h3 style="margin-top:0;">Live JSON Response</h3>
+    <pre id="api-live-output" style="background:#0f172a;color:#e2e8f0;padding:16px;border-radius:10px;overflow:auto;max-height:540px;font-size:12.5px;margin:0;">Click any "Try" button to inspect live API output.</pre>
+  </article>
+</div>
+{% endblock %}

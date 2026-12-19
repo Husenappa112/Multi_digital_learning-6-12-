@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>🏛️ State Board Administrator Control &amp; Activity Center</h1>
+    <p>Monitor registered &amp; logged-in students, inspect teacher activities, add official syllabi, and publish platform notifications.</p>
+  </div>
+  <a href="{{ url_for('teacher_upload') }}" class="btn btn-outline">+ Teacher Upload View</a>
+</div>
+
+<!-- Live Student & Teacher Counts -->
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:22px;">
+  <article class="card" style="text-align:center;border-top:4px solid var(--primary);">
+    <strong style="font-size:28px;color:var(--primary);">{{ monitor.students_registered }}</strong>
+    <span style="color:var(--muted);font-size:13.5px;">Students Registered</span>
+  </article>
+  <article class="card" style="text-align:center;border-top:4px solid var(--emerald);">
+    <strong style="font-size:28px;color:var(--emerald);">{{ monitor.students_logged_in }}</strong>
+    <span style="color:var(--muted);font-size:13.5px;">Students Logged In Now</span>
+  </article>
+  <article class="card" style="text-align:center;border-top:4px solid var(--accent);">
+    <strong style="font-size:28px;color:var(--accent);">{{ monitor.teachers_registered }}</strong>
+    <span style="color:var(--muted);font-size:13.5px;">Teachers Registered ({{ monitor.teachers_logged_in }} online)</span>
+  </article>
+  <article class="card" style="text-align:center;border-top:4px solid #6366f1;">
+    <strong style="font-size:28px;color:#4f46e5;">{{ monitor.total_chapters }}</strong>
+    <span style="color:var(--muted);font-size:13.5px;">Syllabus Chapters ({{ monitor.total_units }} Units)</span>
+  </article>
+</div>
+
+<!-- Admin-Only: Add New Syllabus + Publish Notification -->
+<div class="grid-2" style="margin-bottom:26px;">
+  <article class="card">
+    <h2 style="margin-top:0;">📖 Admin-Only: Add New Syllabus Unit &amp; Chapter</h2>
+    <form method="post" action="{{ url_for('admin_add_syllabus') }}">
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group"><label>State / UT</label>
+          <select name="state_scope">{% for st in states %}<option value="{{ st }}">{{ st }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group"><label>Board</label><input name="board" value="DSERT / KTBS Karnataka" required></div>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group"><label>Class (6–12)</label>
+          <select name="grade">{% for g in grades %}<option>{{ g }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group"><label>Stream</label>
+          <select name="stream">{% for str in streams %}<option>{{ str }}</option>{% endfor %}</select>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group"><label>Subject</label>
+          <select name="subject">{% for s in subjects %}<option>{{ s }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group"><label>Language</label>
+          <select name="language">{% for l in all_languages %}<option value="{{ l.name }}">{{ l.name }}</option>{% endfor %}</select>
+        </div>
+      </div>
+      <div class="form-group"><label>Unit / Part Title</label><input name="unit_title" required placeholder="e.g., Social Science Part 2 — Modern Karnataka"></div>
+      <div class="form-group"><label>Chapter Title</label><input name="chapter_title" required placeholder="e.g., 1: Unification of Karnataka"></div>
+      <div class="form-group"><label>Official Full PDF URL (Optional)</label><input name="full_pdf_url" placeholder="https://..."></div>
+      <div class="form-group"><label>Teacher Thoughts / Advice</label><input name="teacher_thoughts" placeholder="Key takeaways & exam strategy..."></div>
+      <div class="form-group"><label>Chapter Study Notes</label><textarea name="study_notes" rows="3" required></textarea></div>
+      <button type="submit" class="btn-emerald">Publish Official Syllabus</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <h2 style="margin-top:0;">📢 Admin-Only: Broadcast Notification / Update</h2>
+    <form method="post" action="{{ url_for('admin_add_notification') }}">
+      <div class="form-group"><label>Notification Title</label><input name="title" required placeholder="e.g., Class 10 SSLC 2026 Model Papers Uploaded"></div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group"><label>Target Audience</label>
+          <select name="target_role"><option value="all">All Students &amp; Teachers</option><option value="student">Students Only</option><option value="teacher">Teachers Only</option></select>
+        </div>
+        <div class="form-group"><label>State Scope</label>
+          <select name="state_scope"><option>All States</option>{% for st in states %}<option>{{ st }}</option>{% endfor %}</select>
+        </div>
+      </div>
+      <div class="form-group"><label>Message</label><textarea name="message" rows="3" required></textarea></div>
+      <button type="submit" class="btn-accent">Send Notification</button>
+    </form>
+
+    <h3 style="margin-top:20px;">Active Notifications ({{ notifications|length }})</h3>
+    <div style="max-height:240px;overflow-y:auto;">
+      {% for n in notifications %}
+        <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;align-items:center;">
+          <div>
+            <strong>{{ n.title }}</strong> <span class="badge">{{ n.state_scope }}</span><br>
+            <small style="color:var(--muted);">{{ n.message }}</small>
+          </div>
+          <form method="post" action="{{ url_for('admin_delete_notification', notif_id=n.id) }}" style="margin:0;">
+            <button type="submit" class="btn-sm btn-danger">✕</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+</div>
+
+<!-- Student & Teacher Activity Monitoring -->
+<div class="grid-2" style="margin-bottom:26px;">
+  <div>
+    <h2 style="color:var(--primary);">🎓 Registered Students ({{ students_list|length }}) &amp; Activity</h2>
+    <div class="table-wrap" style="margin-bottom:14px;">
+      <table>
+        <thead><tr><th>Name</th><th>State &amp; Class</th><th>Status</th><th>Last Login</th></tr></thead>
+        <tbody>
+          {% for st in students_list %}
+            <tr>
+              <td><strong>{{ st.name }}</strong><br><small>{{ st.email }}</small></td>
+              <td>{{ st.state_name }} • {{ st.grade_level }}</td>
+              <td><span class="badge {{ 'badge-emerald' if st.is_logged_in else '' }}">{{ '🟢 Online' if st.is_logged_in else 'Offline' }}</span></td>
+              <td><small>{{ st.last_login or 'Never' }}</small></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Action</th><th>Details</th><th>Time</th></tr></thead>
+        <tbody>
+          {% for a in student_activities %}
+            <tr><td>{{ a.user_name }}</td><td><span class="badge">{{ a.action }}</span></td><td>{{ a.details }}</td><td><small>{{ a.created_at }}</small></td></tr>
+          {% else %}
+            <tr><td colspan="4">No student activity logged yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <h2 style="color:var(--primary);">👩‍🏫 Teachers ({{ teachers_list|length }}) &amp; Teacher Activities</h2>
+    <div class="table-wrap" style="margin-bottom:14px;">
+      <table>
+        <thead><tr><th>Teacher</th><th>State &amp; School</th><th>Status</th><th>Last Login</th></tr></thead>
+        <tbody>
+          {% for t in teachers_list %}
+            <tr>
+              <td><strong>{{ t.name }}</strong><br><small>{{ t.email }}</small></td>
+              <td>{{ t.state_name }}<br><small>{{ t.school_name }}</small></td>
+              <td><span class="badge {{ 'badge-emerald' if t.is_logged_in else '' }}">{{ '🟢 Online' if t.is_logged_in else 'Offline' }}</span></td>
+              <td><small>{{ t.last_login or 'Never' }}</small></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Teacher</th><th>Action</th><th>Details</th><th>Time</th></tr></thead>
+        <tbody>
+          {% for a in teacher_activities %}
+            <tr><td>{{ a.user_name }}</td><td><span class="badge badge-amber">{{ a.action }}</span></td><td>{{ a.details }}</td><td><small>{{ a.created_at }}</small></td></tr>
+          {% else %}
+            <tr><td colspan="4">No teacher activity logged yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<h2 style="color:var(--primary);">📚 Recent E-Books ({{ books|length }})</h2>
+<div class="table-wrap" style="margin-bottom:28px;">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Title</th><th>Language</th><th>State &amp; Board</th><th>Class</th><th>Subject</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in books %}
+        <tr>
+          <td>#{{ b.id }}</td>
+          <td><strong>{{ b.title }}</strong><br><small style="color:var(--muted);">{{ b.author }}</small></td>
+          <td><span class="badge">{{ b.language }}</span></td>
+          <td>{{ b.state_name }}<br><small>{{ b.board }}</small></td>
+          <td>{{ b.grade }}</td>
+          <td>{{ b.subject }}</td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-sm btn-outline" onclick='openEditModal({{ b | tojson }})'>Edit</button>
+              <form method="post" action="{{ url_for('admin_delete_book', book_id=b.id) }}" onsubmit="return confirm('Delete this book?');" style="margin:0;">
+                <button type="submit" class="btn-sm btn-danger">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Edit Book Modal -->
+<div id="edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:100;align-items:center;justify-content:center;padding:20px;">
+  <div class="form-box" style="margin:0;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;">
+    <h2 style="margin-top:0;">Edit E-Book</h2>
+    <form id="edit-form" method="post">
+      <div class="form-group"><label>Title</label><input id="ed-title" name="title" required></div>
+      <div class="form-group"><label>Author</label><input id="ed-author" name="author" required></div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group"><label>Language</label>
+          <select id="ed-lang" name="language">{% for l in all_languages %}<option value="{{ l.name }}">{{ l.name }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group"><label>State</label>
+          <select id="ed-state" name="state_name">{% for st in states %}<option value="{{ st }}">{{ st }}</option>{% endfor %}</select>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group"><label>Board</label><input id="ed-board" name="board" required></div>
+        <div class="form-group"><label>Class</label>
+          <select id="ed-grade" name="grade">{% for g in grades %}<option>{{ g }}</option>{% endfor %}</select>
+        </div>
+      </div>
+      <div class="form-group"><label>Subject</label>
+        <select id="ed-subject" name="subject">{% for s in subjects %}<option>{{ s }}</option>{% endfor %}</select>
+      </div>
+      <div class="form-group"><label>Description</label><textarea id="ed-desc" name="description" rows="3"></textarea></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn-outline" onclick="document.getElementById('edit-modal').style.display='none'">Cancel</button>
+        <button type="submit" class="btn-emerald">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openEditModal(book) {
+  document.getElementById('edit-form').action = '/admin/books/' + book.id + '/edit';
+  document.getElementById('ed-title').value = book.title;
+  document.getElementById('ed-author').value = book.author;
+  document.getElementById('ed-lang').value = book.language;
+  document.getElementById('ed-state').value = book.state_name;
+  document.getElementById('ed-board').value = book.board;
+  document.getElementById('ed-grade').value = book.grade;
+  document.getElementById('ed-subject').value = book.subject;
+  document.getElementById('ed-desc').value = book.description;
+  document.getElementById('edit-modal').style.display = 'flex';
+}
+</script>
+{% endblock %}

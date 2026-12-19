@@ -1,0 +1,13 @@
+# Secrets & environment variables
+.env
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+
+# User uploaded runtime files
+static/uploads/*
+!static/uploads/.gitkeep

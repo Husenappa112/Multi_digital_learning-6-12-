@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>🎓 My Student Learning Hub</h1>
+    <p>Track completed Class 6–12 chapters, personal revision notes, bookmarked textbooks, and quiz scores in one place.</p>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a class="btn btn-sm" href="{{ url_for('syllabus_navigator') }}">📖 Continue Syllabus</a>
+    <a class="btn btn-sm btn-emerald" href="{{ url_for('flashcards_page') }}">⚡ Exam Flashcards</a>
+  </div>
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:22px;">
+  <article class="card" style="text-align:center;border-top:4px solid var(--emerald);">
+    <strong style="font-size:28px;color:var(--emerald);">{{ completed|length }}</strong>
+    <span style="color:var(--muted);">Chapters Completed</span>
+  </article>
+  <article class="card" style="text-align:center;border-top:4px solid var(--primary);">
+    <strong style="font-size:28px;color:var(--primary);">{{ notes|length }}</strong>
+    <span style="color:var(--muted);">Personal Revision Notes</span>
+  </article>
+  <article class="card" style="text-align:center;border-top:4px solid var(--accent);">
+    <strong style="font-size:28px;color:var(--accent);">{{ bookmarks|length }}</strong>
+    <span style="color:var(--muted);">Saved E-Books</span>
+  </article>
+  <article class="card" style="text-align:center;border-top:4px solid #6366f1;">
+    <strong style="font-size:28px;color:#4f46e5;">{{ attempts|length }}</strong>
+    <span style="color:var(--muted);">Quizzes Attempted</span>
+  </article>
+</div>
+
+<div class="grid-2">
+  <article class="card">
+    <h2 style="margin-top:0;">✅ Completed Syllabus Chapters ({{ completed|length }})</h2>
+    {% for c in completed %}
+      <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <span class="badge badge-emerald">{{ c.grade }} • {{ c.subject }}</span><br>
+          <strong>Ch {{ c.chapter_number }}: {{ c.chapter_title }}</strong>
+        </div>
+        <a class="btn btn-sm btn-outline" href="{{ url_for('chapter_detail', chapter_id=c.id) }}">Review</a>
+      </div>
+    {% else %}
+      <p>Open any chapter in <a href="{{ url_for('syllabus_navigator') }}">Class 6–12 Syllabus</a> and click "Mark Completed" to track your progress!</p>
+    {% endfor %}
+  </article>
+
+  <article class="card">
+    <h2 style="margin-top:0;">📝 Personal Revision Notes ({{ notes|length }})</h2>
+    {% for n in notes %}
+      <div style="padding:10px;background:#fffbeb;border-left:4px solid var(--accent);border-radius:8px;margin-bottom:10px;">
+        <small style="color:#92400e;"><strong>{{ n.grade }} {{ n.subject }} — {{ n.chapter_title }}</strong></small>
+        <p style="margin-top:4px;color:#451a03;">{{ n.note_text }}</p>
+        <a href="{{ url_for('chapter_detail', chapter_id=n.chapter_id) }}" style="font-size:12.5px;">Open Chapter →</a>
+      </div>
+    {% else %}
+      <p>Add personal study notes inside any chapter reader to keep quick revision reminders here.</p>
+    {% endfor %}
+  </article>
+</div>
+
+<div class="grid-2" style="margin-top:22px;">
+  <article class="card">
+    <h2 style="margin-top:0;">⭐ Saved Bookmarks ({{ bookmarks|length }})</h2>
+    {% for b in bookmarks %}
+      <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <strong>{{ b.title }}</strong><br>
+          <small style="color:var(--muted);">{{ b.language }} • {{ b.grade }} • {{ b.subject }}</small>
+        </div>
+        <a class="btn btn-sm" href="{{ url_for('book_detail', book_id=b.id) }}">Read</a>
+      </div>
+    {% else %}
+      <p>Bookmark textbooks in the E-Books Library to access them quickly here.</p>
+    {% endfor %}
+  </article>
+
+  <article class="card">
+    <h2 style="margin-top:0;">📊 Quiz Performance History</h2>
+    {% for a in attempts %}
+      <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong>{{ a.quiz_title }}</strong><br>
+          <small style="color:var(--muted);">{{ a.language }} • {{ a.attempted_at }}</small>
+        </div>
+        <span class="badge badge-emerald">{{ a.score }}/{{ a.total_questions }} ({{ a.percentage }}%)</span>
+      </div>
+    {% else %}
+      <p>Take a quiz in <a href="{{ url_for('quizzes') }}">Quizzes</a> to record your scores.</p>
+    {% endfor %}
+  </article>
+</div>
+{% endblock %}

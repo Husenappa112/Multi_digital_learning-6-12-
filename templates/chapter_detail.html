@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="margin-bottom:14px;">
+  <a href="{{ url_for('syllabus_navigator', grade=unit.grade, stream=unit.stream, subject=unit.subject) }}">← Back to {{ unit.grade }} {{ unit.subject }} Syllabus</a>
+</div>
+
+<article class="card" style="margin-bottom:20px;">
+  <div class="page-head" style="margin-bottom:0;">
+    <div>
+      <div class="badges" style="margin-bottom:8px;">
+        <span class="badge">{{ unit.grade }}</span>
+        <span class="badge badge-emerald">{{ unit.subject }}</span>
+        <span class="badge badge-amber">{{ chapter.language }}</span>
+        <span class="badge">{{ unit.board }}</span>
+      </div>
+      <h1>Chapter {{ chapter.chapter_number }}: {{ chapter.chapter_title }}</h1>
+      <p>Unit: <strong>{{ unit.unit_title }}</strong> • Source: {{ chapter.source_dataset }}</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      {% if session.get('user_id') %}
+        <form method="post" action="{{ url_for('toggle_chapter_complete', chapter_id=chapter.id) }}" style="margin:0;">
+          <button type="submit" class="btn btn-sm {{ 'btn-emerald' if is_completed else 'btn-outline' }}">
+            {{ '✅ Completed' if is_completed else '☐ Mark Completed' }}
+          </button>
+        </form>
+      {% endif %}
+      <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_chapter_pdf', chapter_id=chapter.id) }}">⬇ Download Chapter PDF</a>
+      {% if unit.full_pdf_url %}
+        <a class="btn btn-sm btn-accent" href="{{ unit.full_pdf_url }}" target="_blank" rel="noopener">📥 Full Official Textbook PDF ↗</a>
+      {% endif %}
+      <a class="btn btn-sm btn-outline" href="{{ url_for('chatbot_page', grade=unit.grade, subject=unit.subject) }}">🤖 Ask AI Tutor</a>
+    </div>
+  </div>
+</article>
+
+<!-- Live Language Converter (English <-> Kannada <-> Hindi <-> 12 Languages) -->
+<article class="card" style="margin-bottom:20px;border-left:4px solid var(--emerald);">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+    <div>
+      <h3 style="margin:0;">🌐 Convert / Learn This Chapter in Your Language</h3>
+      <small style="color:var(--muted);">Switch instantly between English, Kannada, Hindi, Tamil, Telugu, Marathi, and all 12 languages.</small>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <select id="translate-target" style="width:auto;">
+        {% for lang in all_languages %}
+          <option value="{{ lang.name }}" {% if lang.name == 'Kannada' %}selected{% endif %}>{{ lang.native_name }} ({{ lang.name }})</option>
+        {% endfor %}
+      </select>
+      <button type="button" class="btn-sm btn-emerald" onclick="convertChapterLanguage()">🔄 Convert Now</button>
+    </div>
+  </div>
+  <div id="translated-box" style="display:none;margin-top:12px;background:#f0fdf4;border:1px solid #bbf7d0;padding:16px;border-radius:10px;white-space:pre-wrap;font-size:15px;"></div>
+</article>
+
+<div class="grid-2">
+  <article class="card">
+    <h2 style="margin-top:0;">🎯 Learning Objectives &amp; Key Concepts</h2>
+    <div style="white-space:pre-wrap;font-size:14.5px;">{{ chapter.learning_objectives }}</div>
+    <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
+    <p><strong>Key Concepts:</strong> {{ chapter.key_concepts }}</p>
+  </article>
+
+  <article class="card" style="border-left:4px solid var(--accent);background:#fffbeb;">
+    <h2 style="margin-top:0;color:#92400e;">👩‍🏫 Teacher Thoughts, New Relations &amp; Exam Advice</h2>
+    <p style="color:#451a03;font-size:14.5px;">{{ chapter.teacher_relation_notes }}</p>
+    <p style="color:#78350f;font-size:14px;margin-top:10px;"><strong>Board Exam Advice:</strong> {{ unit.exam_advice }}</p>
+  </article>
+</div>
+
+<article id="reader-paper" class="reader-paper" style="margin-top:20px;">{{ chapter.study_notes }}
+
+------------------------------------------------------------
+PRACTICE QUESTIONS FOR SELF-ASSESSMENT:
+{{ chapter.practice_questions }}</article>
+
+{% if session.get('user_id') %}
+<article class="card" style="margin-top:20px;border-left:4px solid var(--primary);">
+  <h3 style="margin-top:0;">🗒️ My Personal Revision Note for This Chapter</h3>
+  <form method="post" action="{{ url_for('save_chapter_note', chapter_id=chapter.id) }}">
+    <textarea name="note_text" rows="3" placeholder="Write formulas, mnemonics, or exam points to remember...">{{ user_note }}</textarea>
+    <button type="submit" class="btn-sm" style="margin-top:8px;">Save Revision Note</button>
+  </form>
+</article>
+{% endif %}
+
+{% if siblings %}
+<section style="margin-top:24px;">
+  <h3 style="color:var(--primary);">📚 All Chapters in {{ unit.unit_title }}</h3>
+  <div class="lang-pills">
+    {% for s in siblings %}
+      <a class="lang-pill {{ 'active' if s.id == chapter.id else '' }}" href="{{ url_for('chapter_detail', chapter_id=s.id) }}">
+        Ch {{ s.chapter_number }}: {{ s.chapter_title }}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<script>
+async function convertChapterLanguage() {
+  const target = document.getElementById('translate-target').value;
+  const box = document.getElementById('translated-box');
+  box.style.display = 'block';
+  box.textContent = `Converting chapter into ${target}...`;
+  const text = document.getElementById('reader-paper').textContent;
+  const res = await fetch('/api/translate', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      text,
+      target_language: target,
+      subject: {{ unit.subject | tojson }},
+      grade: {{ unit.grade | tojson }}
+    })
+  });
+  const data = await res.json();
+  box.textContent = data.translated_text || data.error || 'Unable to convert.';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>📦 Kaggle NCERT Curriculum Q&amp;A Bank</h1>
+    <p>Extracted directly from Kaggle datasets: <code>shikshaedge-ncert-curriculum-dataset</code>, <code>ncert-qa-dataset</code>, <code>ncert-instructions-dataset</code>, and <code>environmental-studies-qa-dataset-ncert-class-v</code>.</p>
+  </div>
+</div>
+
+<form method="get" class="filter-panel">
+  <div class="filter-grid" style="grid-template-columns:2fr 1fr auto;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search NCERT concepts, questions, or answers...">
+    <select name="language">
+      <option value="All">All Extracted Languages</option>
+      <option value="English" {% if language == 'English' %}selected{% endif %}>English</option>
+      <option value="Hindi" {% if language == 'Hindi' %}selected{% endif %}>Hindi (हिन्दी)</option>
+    </select>
+    <button type="submit">🔍 Search</button>
+  </div>
+</form>
+
+<div class="grid">
+  {% for r in records %}
+    <article class="card">
+      <div>
+        <div class="badges">
+          <span class="badge">{{ r.language }}</span>
+          <span class="badge badge-emerald">{{ r.grade }}</span>
+          <span class="badge badge-amber">{{ r.subject }}</span>
+        </div>
+        <h3 style="margin-top:8px;">{{ r.question }}</h3>
+        <p style="margin-top:8px;color:var(--text);">{{ r.answer }}</p>
+      </div>
+      <small style="color:var(--muted);">Kaggle: {{ r.dataset_slug }}</small>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}

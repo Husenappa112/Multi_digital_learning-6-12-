@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="margin-bottom:14px;"><a href="{{ url_for('quizzes') }}">← Back to Quizzes</a></div>
+
+<article class="card" style="margin-bottom:20px;">
+  <div class="badges">
+    <span class="badge">{{ quiz.language }}</span>
+    <span class="badge badge-emerald">{{ quiz.grade }}</span>
+    <span class="badge badge-amber">{{ quiz.subject }}</span>
+    <span class="badge">{{ quiz.board }}</span>
+  </div>
+  <h1 style="margin:8px 0 4px;color:var(--primary);">{{ quiz.title }}</h1>
+  <p>{{ quiz.description }}</p>
+</article>
+
+{% if result %}
+  <div class="card" style="margin-bottom:22px;border-left:5px solid var(--emerald);background:#f0fdf4;">
+    <h2 style="margin:0;color:#065f46;">🏆 Your Score: {{ result.score }} / {{ result.total }} ({{ result.percentage }}%)</h2>
+    <p style="color:#047857;">Review the explanations below to strengthen your government syllabus concepts.</p>
+  </div>
+
+  {% for item in result.review %}
+    <article class="card" style="margin-bottom:14px;border-left:4px solid {{ '#059669' if item.is_correct else '#dc2626' }};">
+      <h3>{{ loop.index }}. {{ item.question.question_text }}</h3>
+      <p>
+        <strong>Your Answer:</strong> {{ item.chosen or 'None' }} •
+        <strong>Correct Answer:</strong> {{ item.question.correct_option }}
+        ({{ item.question['option_' ~ item.question.correct_option|lower] }})
+      </p>
+      {% if item.question.explanation %}
+        <p style="color:var(--primary);background:#eff6ff;padding:8px 12px;border-radius:8px;">
+          💡 {{ item.question.explanation }}
+        </p>
+      {% endif %}
+    </article>
+  {% endfor %}
+  <a class="btn" href="{{ url_for('take_quiz', quiz_id=quiz.id) }}">Retake Quiz</a>
+{% else %}
+  <form method="post">
+    {% for q in questions %}
+      <article class="card" style="margin-bottom:16px;">
+        <h3>{{ loop.index }}. {{ q.question_text }}</h3>
+        <div>
+          {% for opt in ['A', 'B', 'C', 'D'] %}
+            <label class="quiz-option">
+              <input type="radio" name="q_{{ q.id }}" value="{{ opt }}" required>
+              <span><strong>{{ opt }}.</strong> {{ q['option_' ~ opt|lower] }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </article>
+    {% endfor %}
+    <button type="submit" class="btn-emerald">✅ Submit Quiz Answers</button>
+  </form>
+{% endif %}
+{% endblock %}

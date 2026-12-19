@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>▶ Multilingual Educational Video Lessons</h1>
+    <p>Interactive blackboard slides with multi-language voice narration and uploaded video playback across 12 Indian languages.</p>
+  </div>
+</div>
+
+<form method="get" class="filter-panel">
+  <div class="filter-grid">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search video lesson topic...">
+    <select name="language">
+      <option value="All">All Languages (12)</option>
+      {% for lang in all_languages %}
+        <option value="{{ lang.name }}" {% if language == lang.name %}selected{% endif %}>{{ lang.native_name }} ({{ lang.name }})</option>
+      {% endfor %}
+    </select>
+    <select name="state">
+      <option value="All">All States</option>
+      {% for st in states %}
+        <option value="{{ st }}" {% if state == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+    <select name="grade">
+      <option value="All">All Classes</option>
+      {% for g in grades %}
+        <option value="{{ g }}" {% if grade == g %}selected{% endif %}>{{ g }}</option>
+      {% endfor %}
+    </select>
+    <select name="subject">
+      <option value="All">All Subjects</option>
+      {% for s in subjects %}
+        <option value="{{ s }}" {% if subject == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">🔍 Filter</button>
+  </div>
+</form>
+
+<div class="grid-2">
+  {% for v in videos %}
+    <article class="card">
+      <div>
+        <div class="badges">
+          <span class="badge">{{ v.language }}</span>
+          <span class="badge badge-emerald">{{ v.grade }}</span>
+          <span class="badge badge-amber">{{ v.subject }}</span>
+          <span class="badge" style="background:#f1f5f9;color:#334155;">⏱ {{ v.duration_minutes }} min</span>
+        </div>
+        <h2 style="margin-top:8px;">{{ v.title }}</h2>
+        <p><strong>Instructor:</strong> {{ v.instructor }} • <strong>Board:</strong> {{ v.board }}</p>
+        <p style="margin:6px 0 12px;">{{ v.description }}</p>
+
+        {% if v.video_url %}
+          <video controls style="width:100%;border-radius:10px;background:#000;max-height:240px;">
+            <source src="{{ v.video_url }}">
+          </video>
+        {% else %}
+          <div class="video-stage" data-video-player data-lang-code="{{ v.language_code }}" data-slides='{{ v.lesson_slides_json | e }}'>
+            <div>
+              <h4 class="slide-heading"></h4>
+              <ul class="slide-bullets"></ul>
+              <div class="video-formula slide-formula"></div>
+            </div>
+            <div class="video-controls">
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-sm btn-outline btn-prev-slide" style="color:#fff;border-color:rgba(255,255,255,0.3);">◀ Prev</button>
+                <button type="button" class="btn-sm btn-outline btn-next-slide" style="color:#fff;border-color:rgba(255,255,255,0.3);">Next ▶</button>
+              </div>
+              <span class="slide-counter" style="font-size:12px;color:#cbd5e1;"></span>
+              <button type="button" class="btn-sm btn-accent btn-speak-slide">🔊 Listen Narration</button>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </article>
+  {% else %}
+    <div class="card">
+      <h3>No video lessons matched your filter.</h3>
+      <a class="btn btn-sm" href="{{ url_for('videos') }}">Show All Video Lessons</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
