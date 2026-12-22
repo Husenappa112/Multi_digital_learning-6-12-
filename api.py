@@ -62,7 +62,6 @@ def health():
             "quizzes": con.execute("SELECT COUNT(*) FROM quizzes").fetchone()[0],
             "syllabus_units": con.execute("SELECT COUNT(*) FROM syllabus_units").fetchone()[0],
             "syllabus_chapters": con.execute("SELECT COUNT(*) FROM syllabus_chapters").fetchone()[0],
-            "previous_papers": con.execute("SELECT COUNT(*) FROM previous_papers").fetchone()[0],
         }
     return jsonify({"status": "ok", "govt_syllabus_only": True, "grades": GRADES, "counts": counts})
 
@@ -607,41 +606,6 @@ def download_subject_syllabus_pdf():
     if resp is not None:
         return resp
     return jsonify({"error": "No local PDF attached for this subject."}), 404
-
-
-@api_bp.get("/papers")
-def api_papers():
-    state = (request.args.get("state") or "All").strip()
-    grade = (request.args.get("grade") or "All").strip()
-    subject = (request.args.get("subject") or "All").strip()
-    sql = "SELECT * FROM previous_papers WHERE 1=1"
-    params: list = []
-    if state != "All":
-        sql += " AND state_name = ?"
-        params.append(state)
-    if grade != "All":
-        sql += " AND grade = ?"
-        params.append(grade)
-    if subject != "All":
-        sql += " AND subject = ?"
-        params.append(subject)
-    sql += " ORDER BY exam_year DESC, id DESC"
-    with get_db() as con:
-        rows = [dict(r) for r in con.execute(sql, params).fetchall()]
-    return jsonify({"count": len(rows), "papers": rows})
-
-
-@api_bp.get("/papers/<int:paper_id>/download")
-def download_paper_pdf(paper_id: int):
-    with get_db() as con:
-        paper = con.execute("SELECT * FROM previous_papers WHERE id = ?", (paper_id,)).fetchone()
-    if not paper:
-        return jsonify({"error": "Previous question paper not found"}), 404
-    p = dict(paper)
-    resp = _resolve_local_pdf_response(p.get("official_url", ""), _safe_slug(f"{p['state_name']}_{p['grade']}_{p['subject']}_{p['exam_year']}") + ".pdf")
-    if resp is not None:
-        return resp
-    return jsonify({"error": "Official paper PDF is only available via external board link."}), 404
 
 
 @api_bp.post("/translate")

@@ -58,7 +58,7 @@ def test_five_languages_five_states_and_dataset_only():
 
 
 def test_login_first_gate_and_removed_routes(client):
-    for path in ["/", "/library", "/syllabus", "/papers", "/about", "/admin"]:
+    for path in ["/", "/library", "/syllabus", "/about", "/admin"]:
         r = client.get(path)
         assert r.status_code == 302
         assert "/login" in r.location
@@ -87,12 +87,16 @@ def test_three_admins_and_registered_emails_in_admin_console(client):
 
 def test_authenticated_pages_no_chatbot_no_class11_12(client):
     _login_student(client)
-    for route in ["/", "/about", "/library", "/syllabus", "/papers", "/videos", "/quizzes", "/states", "/student/hub", "/api-docs"]:
+    for route in ["/", "/about", "/library", "/syllabus", "/videos", "/quizzes", "/states", "/student/hub", "/api-docs"]:
         res = client.get(route)
         assert res.status_code == 200, f"Route {route} failed"
 
-    # Removed chatbot / flashcards / kaggle-bank routes must return 404
-    for removed in ["/chatbot", "/flashcards", "/kaggle-bank", "/api/kaggle-qa"]:
+    # Question Papers nav item is removed
+    home_html = client.get("/").get_data(as_text=True)
+    assert "/papers" not in home_html
+
+    # Removed chatbot / flashcards / kaggle-bank / papers routes must return 404
+    for removed in ["/chatbot", "/flashcards", "/kaggle-bank", "/papers", "/api/kaggle-qa", "/api/papers"]:
         assert client.get(removed).status_code == 404
     assert client.post("/api/chat", json={"message": "hi"}).status_code == 404
 
@@ -106,14 +110,25 @@ def test_authenticated_pages_no_chatbot_no_class11_12(client):
     assert res_kn.status_code == 200
     assert "ಸರ್ಕಾರಿ ಶಾಲಾ ಡಿಜಿಟಲ್ ಗ್ರಂಥಾಲಯ" in res_kn.get_data(as_text=True)
 
+    # Relaxed filtering in /library (matching screenshot scenario) & universal /search always return results + 5-language YouTube links
+    lib_relaxed = client.get("/library?q=&language=Hindi&state=Karnataka&grade=Class+10&subject=Social+Science").get_data(as_text=True)
+    assert "youtube.com/results?search_query=" in lib_relaxed
+    assert "closest matching dataset resource" in lib_relaxed
+
+    srch = client.get("/search?q=Trigonometry").get_data(as_text=True)
+    assert "youtube.com/results?search_query=" in srch
+    assert "Official PDF" in srch or "Dataset" in srch
+
 
 def test_dataset_unit_wise_syllabus_and_real_pdf_serving(client):
     _login_student(client)
 
-    # Class 10 English shows uploaded dataset units & chapters
+    # Class 10 English shows uploaded dataset units & chapters + 5-language YouTube links
     en10 = client.get("/syllabus?state=Karnataka&grade=Class+10&subject=English").get_data(as_text=True)
     assert "Class 10 English — Unit-Wise Official Chapters (Units 1–6)" in en10
     assert "Class 10 English First Language — Part 1 (2025-26)" in en10
+    assert "Related YouTube Video Lessons for This Unit (All 5 Languages)" in en10
+    assert "youtube.com/results?search_query=" in en10
 
     # Class 9 Tamil Science shows uploaded Tamil Medium Part 1
     ta9 = client.get("/syllabus?state=Tamil+Nadu&grade=Class+9&subject=Science").get_data(as_text=True)

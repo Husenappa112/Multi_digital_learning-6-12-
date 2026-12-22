@@ -184,17 +184,6 @@ def load_dataset_only_syllabus(con) -> dict:
             ),
         )
 
-    for st, brd, gr, sbj, lng, yr, ptype, title, qtxt, mscheme in PREVIOUS_PAPERS_SEED:
-        con.execute(
-            """
-            INSERT INTO previous_papers (
-                state_name, board, grade, subject, language, exam_year,
-                paper_type, title, questions_text, marking_scheme
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (st, brd, gr, sbj, lng, yr, ptype, title, qtxt, mscheme),
-        )
-
     if con.execute("SELECT COUNT(*) FROM notifications").fetchone()[0] == 0:
         con.executemany(
             "INSERT INTO notifications (title, message, target_role, state_scope, created_by) VALUES (?, ?, ?, ?, ?)",
@@ -208,4 +197,4 @@ def load_dataset_only_syllabus(con) -> dict:
             ],
         )
 
-    return {"units": unit_count, "chapters": chapter_count, "papers": len(PREVIOUS_PAPERS_SEED)}
+    return {"units": unit_count, "chapters": chapter_count, "papers": 0}

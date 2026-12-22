@@ -15,7 +15,7 @@
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <a class="btn btn-accent" href="{{ url_for('syllabus_navigator') }}">📖 Class 6–10 Syllabus</a>
       <a class="btn btn-emerald" href="{{ url_for('dashboard') }}">📚 Dataset E-Books ({{ stats.books }})</a>
-      <a class="btn btn-outline" style="background:#fff;color:var(--primary);border:0;" href="{{ url_for('previous_papers') }}">📝 Papers ({{ stats.previous_papers }})</a>
+      <a class="btn btn-outline" style="background:#fff;color:var(--primary);border:0;" href="{{ url_for('videos') }}">▶ YouTube &amp; Videos</a>
       <a class="btn" style="background:rgba(255,255,255,0.18);" href="{{ url_for('about_page') }}">ℹ️ About Project</a>
     </div>
   </div>
@@ -80,11 +80,11 @@
 
     <article class="card">
       <div>
-        <span class="badge badge-amber">{{ stats.previous_papers }} Question Papers</span>
-        <h3>📝 Previous Question Papers</h3>
-        <p>KSEAB &amp; NCERT reference papers for Classes 6–10 with structured marking schemes and exam preparation guidance.</p>
+        <span class="badge badge-amber">All 5 Languages • YouTube</span>
+        <h3>▶ Unit-Wise YouTube Lessons</h3>
+        <p>Watch related NCERT, DSERT Samveda, PM eVIDYA, T-SAT &amp; Kalvi TV YouTube classes in English, ಕನ್ನಡ, हिन्दी, తెలుగు &amp; தமிழ்.</p>
       </div>
-      <div class="card-actions"><a class="btn btn-sm btn-accent" href="{{ url_for('previous_papers') }}">Open Papers</a></div>
+      <div class="card-actions"><a class="btn btn-sm btn-accent" href="{{ url_for('syllabus_navigator') }}">Open Syllabus &amp; YouTube</a></div>
     </article>
 
     <article class="card">
@@ -308,7 +308,7 @@
       <a class="btn btn-sm btn-emerald" href="{{ url_for('about_page') }}">Read Full 4-Page Documentation →</a>
     </div>
     <p style="font-size:15px;color:var(--text);line-height:1.7;">
-      Designed for <strong>Government School Students &amp; Teachers (Classes 6 to 10)</strong> across our <strong>{{ stats.states }} partner states</strong>, this centralized platform overcomes language barriers and scattered study materials by serving <strong>{{ stats.syllabus_chapters }} official dataset textbook PDFs</strong> across <strong>{{ stats.books }} syllabus units</strong>, <strong>{{ stats.previous_papers }} question papers</strong>, <strong>{{ stats.videos }} video lessons</strong>, and <strong>{{ stats.quizzes }} quizzes</strong> across <strong>{{ stats.languages }} Indian languages</strong> (English, ಕನ್ನಡ, हिन्दी, తెలుగు, தமிழ்).
+      Designed for <strong>Government School Students &amp; Teachers (Classes 6 to 10)</strong> across our <strong>{{ stats.states }} partner states</strong>, this centralized platform overcomes language barriers and scattered study materials by serving <strong>{{ stats.syllabus_chapters }} official dataset textbook PDFs</strong> across <strong>{{ stats.books }} syllabus units</strong>, <strong>{{ stats.videos }} video lessons + 5-language YouTube links</strong>, and <strong>{{ stats.quizzes }} quizzes</strong> across <strong>{{ stats.languages }} Indian languages</strong> (English, ಕನ್ನಡ, हिन्दी, తెలుగు, தமிழ்).
     </p>
     <div class="grid" style="margin-top:14px;">
       <div style="background:#f8fafc;padding:14px;border-radius:10px;border-left:4px solid var(--primary);">

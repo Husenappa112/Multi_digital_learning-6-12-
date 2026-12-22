@@ -58,6 +58,17 @@
   <div id="book-translated-box" style="display:none;margin-top:12px;background:#f0fdf4;border:1px solid #bbf7d0;padding:16px;border-radius:10px;white-space:pre-wrap;font-size:15px;"></div>
 </article>
 
+<article class="card" style="margin-bottom:20px;border-left:4px solid #dc2626;">
+  <h3 style="margin:0;color:#991b1b;">▶ Related YouTube Video Lessons (All 5 Languages)</h3>
+  <div class="lang-pills" style="margin-top:10px;margin-bottom:0;">
+    {% for yt in yt_links_for(book.subject, book.grade, book.title, book.state_name) %}
+      <a class="lang-pill" href="{{ yt.url }}" target="_blank" rel="noopener">
+        ▶ {{ yt.native_name }} ({{ yt.channel }})
+      </a>
+    {% endfor %}
+  </div>
+</article>
+
 <div id="reader-paper" class="reader-paper">{{ book.content_text }}</div>
 
 {% if book.full_pdf_url %}

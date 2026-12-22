@@ -32,6 +32,7 @@ from i18n import (
     get_ui_strings,
 )
 from scripts.extract_kaggle_db import seed_database
+from translator import build_youtube_links, normalize_search_tokens
 
 
 def _load_dotenv() -> None:
@@ -104,6 +105,7 @@ def inject_globals():
         "resource_types": RESOURCE_TYPES,
         "all_states_nav": states_nav or ALLOWED_STATES,
         "recent_notifications": notifs,
+        "yt_links_for": build_youtube_links,
     }
 
 
@@ -172,7 +174,6 @@ def home():
             "quizzes": con.execute("SELECT COUNT(*) FROM quizzes").fetchone()[0],
             "syllabus_units": con.execute("SELECT COUNT(*) FROM syllabus_units").fetchone()[0],
             "syllabus_chapters": con.execute("SELECT COUNT(*) FROM syllabus_chapters").fetchone()[0],
-            "previous_papers": con.execute("SELECT COUNT(*) FROM previous_papers").fetchone()[0],
             "govt_schools": con.execute("SELECT SUM(govt_schools_total) FROM states_education").fetchone()[0] or 0,
             "total_enrollment": con.execute("SELECT SUM(total_enrollment) FROM states_education").fetchone()[0] or 0,
             "total_teachers": con.execute("SELECT SUM(total_teachers) FROM states_education").fetchone()[0] or 0,
@@ -200,12 +201,6 @@ def home():
                 """
             ).fetchall()
         ]
-        sample_papers = [
-            dict(r)
-            for r in con.execute(
-                "SELECT id, title, state_name, board, grade, subject, language, exam_year FROM previous_papers ORDER BY id ASC LIMIT 6"
-            ).fetchall()
-        ]
         sample_videos = [
             dict(r)
             for r in con.execute(
@@ -227,7 +222,6 @@ def home():
         stats=stats,
         featured_books=featured_books,
         top_states=top_states,
-        sample_papers=sample_papers,
         sample_videos=sample_videos,
         sample_quizzes=sample_quizzes,
     )
@@ -241,67 +235,83 @@ def about_page():
             "states": con.execute("SELECT COUNT(*) FROM states_education").fetchone()[0],
             "chapters": con.execute("SELECT COUNT(*) FROM syllabus_chapters").fetchone()[0],
             "books": con.execute("SELECT COUNT(*) FROM books").fetchone()[0],
-            "papers": con.execute("SELECT COUNT(*) FROM previous_papers").fetchone()[0],
         }
     return render_template("about.html", totals=totals)
+
+
+def _score_text_match(text: str, tokens: list[str]) -> int:
+    low = (text or "").lower()
+    return sum(1 for t in tokens if t in low)
 
 
 @app.route("/search")
 def global_search():
     q = (request.args.get("q") or "").strip()
-    like_q = f"%{q.lower()}%"
-    results = {"chapters": [], "books": [], "papers": [], "videos": [], "quizzes": [], "states": []}
+    tokens = normalize_search_tokens(q)
+    results = {"chapters": [], "books": [], "videos": [], "quizzes": [], "states": []}
+    youtube_links = []
+    search_fallback = False
+
     if q:
+        youtube_links = build_youtube_links(topic=q)
         with get_db() as con:
-            results["chapters"] = [
+            all_chapters = [
                 dict(r)
                 for r in con.execute(
                     """
-                    SELECT sc.id, sc.chapter_number, sc.chapter_title, su.grade, su.subject, su.state_scope, su.unit_title, sc.official_chapter_pdf_url
+                    SELECT sc.id, sc.chapter_number, sc.chapter_title, sc.language,
+                           su.grade, su.subject, su.state_scope, su.unit_title, sc.official_chapter_pdf_url
                     FROM syllabus_chapters sc
                     JOIN syllabus_units su ON su.id = sc.unit_id
-                    WHERE lower(sc.chapter_title) LIKE ? OR lower(su.subject) LIKE ? OR lower(su.unit_title) LIKE ? OR lower(su.grade) LIKE ?
-                    LIMIT 20
-                    """,
-                    (like_q, like_q, like_q, like_q),
+                    ORDER BY sc.id ASC
+                    """
                 ).fetchall()
             ]
-            results["books"] = [
+            all_books = [
                 dict(r)
                 for r in con.execute(
-                    "SELECT id, title, author, language, grade, subject, board, full_pdf_url FROM books WHERE lower(title) LIKE ? OR lower(keywords) LIKE ? OR lower(subject) LIKE ? OR lower(board) LIKE ? LIMIT 20",
-                    (like_q, like_q, like_q, like_q),
+                    "SELECT id, title, author, language, state_name, grade, subject, board, keywords, description, full_pdf_url FROM books ORDER BY id ASC"
                 ).fetchall()
             ]
-            results["papers"] = [
-                dict(r)
-                for r in con.execute(
-                    "SELECT id, title, state_name, grade, subject, exam_year FROM previous_papers WHERE lower(title) LIKE ? OR lower(subject) LIKE ? OR lower(state_name) LIKE ? LIMIT 10",
-                    (like_q, like_q, like_q),
-                ).fetchall()
-            ]
-            results["videos"] = [
-                dict(r)
-                for r in con.execute(
-                    "SELECT id, title, instructor, language, grade, subject FROM videos WHERE lower(title) LIKE ? OR lower(subject) LIKE ? LIMIT 10",
-                    (like_q, like_q),
-                ).fetchall()
-            ]
-            results["quizzes"] = [
-                dict(r)
-                for r in con.execute(
-                    "SELECT id, title, language, grade, subject FROM quizzes WHERE lower(title) LIKE ? OR lower(subject) LIKE ? LIMIT 10",
-                    (like_q, like_q),
-                ).fetchall()
-            ]
-            results["states"] = [
-                dict(r)
-                for r in con.execute(
-                    "SELECT state_name, board_name, primary_language FROM states_education WHERE lower(state_name) LIKE ? OR lower(board_name) LIKE ? LIMIT 10",
-                    (like_q, like_q),
-                ).fetchall()
-            ]
-    return render_template("search.html", q=q, results=results)
+            all_videos = [dict(r) for r in con.execute("SELECT id, title, instructor, language, state_name, grade, subject, keywords, description FROM videos").fetchall()]
+            all_quizzes = [dict(r) for r in con.execute("SELECT id, title, language, state_name, grade, subject, description FROM quizzes").fetchall()]
+            all_states = [dict(r) for r in con.execute("SELECT state_name, board_name, primary_language, syllabus_overview FROM states_education").fetchall()]
+
+        if not tokens:
+            tokens = [q.lower()]
+
+        def _rank(rows: list[dict], fields: tuple[str, ...], limit: int) -> list[dict]:
+            scored = []
+            for item in rows:
+                blob = " ".join(str(item.get(f, "")) for f in fields)
+                hits = _score_text_match(blob, tokens)
+                if hits > 0:
+                    scored.append((hits, item))
+            scored.sort(key=lambda pair: pair[0], reverse=True)
+            return [pair[1] for pair in scored[:limit]]
+
+        results["chapters"] = _rank(
+            all_chapters, ("chapter_title", "subject", "grade", "language", "unit_title", "state_scope", "official_chapter_pdf_url"), 24
+        )
+        results["books"] = _rank(
+            all_books, ("title", "subject", "grade", "language", "state_name", "board", "keywords", "description"), 18
+        )
+        results["videos"] = _rank(
+            all_videos, ("title", "subject", "grade", "language", "state_name", "keywords", "description"), 10
+        )
+        results["quizzes"] = _rank(
+            all_quizzes, ("title", "subject", "grade", "language", "state_name", "description"), 10
+        )
+        results["states"] = _rank(
+            all_states, ("state_name", "board_name", "primary_language", "syllabus_overview"), 10
+        )
+
+        if not any(results.values()):
+            search_fallback = True
+            results["books"] = all_books[:6]
+            results["videos"] = all_videos[:5]
+
+    return render_template("search.html", q=q, results=results, youtube_links=youtube_links, search_fallback=search_fallback)
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -443,14 +453,38 @@ def dashboard():
         sql += " AND b.resource_type = ?"
         params.append(resource_type)
     if q:
-        sql += " AND (lower(b.title) LIKE ? OR lower(b.author) LIKE ? OR lower(b.keywords) LIKE ? OR lower(b.description) LIKE ? OR lower(b.board) LIKE ?)"
+        sql += " AND (lower(b.title) LIKE ? OR lower(b.author) LIKE ? OR lower(b.keywords) LIKE ? OR lower(b.description) LIKE ? OR lower(b.board) LIKE ? OR lower(b.subject) LIKE ? OR lower(b.grade) LIKE ? OR lower(b.language) LIKE ? OR lower(b.content_text) LIKE ?)"
         like_q = f"%{q.lower()}%"
-        params.extend([like_q, like_q, like_q, like_q, like_q])
+        params.extend([like_q] * 9)
 
     sql += " ORDER BY b.id DESC"
+    exact_match = True
 
     with get_db() as con:
         books = [dict(r) for r in con.execute(sql, params).fetchall()]
+        if not books and not saved_only:
+            # Relax combined filters so searching/filtering never leaves a dead-end empty screen
+            exact_match = False
+            tokens = normalize_search_tokens(q)
+            all_books = [dict(r) for r in con.execute("SELECT * FROM books WHERE is_govt_syllabus = 1 ORDER BY id ASC").fetchall()]
+            scored = []
+            for b in all_books:
+                score = 0
+                if subject != "All" and b["subject"] == subject:
+                    score += 4
+                if grade != "All" and b["grade"] == grade:
+                    score += 3
+                if language != "All" and b["language"] == language:
+                    score += 3
+                if state != "All" and b["state_name"] == state:
+                    score += 2
+                blob = f"{b['title']} {b['subject']} {b['grade']} {b['language']} {b['state_name']} {b['keywords']} {b['content_text']}".lower()
+                score += sum(2 for t in tokens if t in blob)
+                if score > 0:
+                    scored.append((score, b))
+            scored.sort(key=lambda pair: pair[0], reverse=True)
+            books = [pair[1] for pair in scored[:8]] or all_books[:8]
+
         states = [r["state_name"] for r in con.execute("SELECT state_name FROM states_education ORDER BY state_name").fetchall()]
         bookmarked_ids = set()
         if session.get("user_id"):
@@ -461,6 +495,14 @@ def dashboard():
                     (session["user_id"],),
                 ).fetchall()
             }
+
+    yt_topic = " ".join(p for p in (q, subject if subject != "All" else "", grade if grade != "All" else "") if p).strip()
+    youtube_links = build_youtube_links(
+        subject="" if subject == "All" else subject,
+        grade="" if grade == "All" else grade,
+        topic=q,
+        state="" if state == "All" else state,
+    )
 
     return render_template(
         "dashboard.html",
@@ -473,6 +515,9 @@ def dashboard():
         subject=subject,
         resource_type=resource_type,
         saved_only=saved_only,
+        exact_match=exact_match,
+        yt_topic=yt_topic,
+        youtube_links=youtube_links,
         bookmarked_ids=bookmarked_ids,
     )
 
@@ -1183,13 +1228,6 @@ def syllabus_navigator():
             ).fetchall()
         ]
 
-        related_papers = [
-            dict(p)
-            for p in con.execute(
-                "SELECT * FROM previous_papers WHERE grade = ? AND subject = ? ORDER BY exam_year DESC LIMIT 4",
-                (grade, selected_subject),
-            ).fetchall()
-        ]
         related_books = [
             dict(b)
             for b in con.execute(
@@ -1207,7 +1245,6 @@ def syllabus_navigator():
         selected_subject=selected_subject,
         units=units,
         all_dataset_units=all_dataset_units,
-        related_papers=related_papers,
         related_books=related_books,
     )
 
@@ -1361,34 +1398,6 @@ def student_hub():
             ).fetchall()
         ]
     return render_template("student_hub.html", completed=completed, notes=notes, bookmarks=bookmarks, attempts=attempts)
-
-
-@app.route("/papers")
-def previous_papers():
-    state = request.args.get("state", "All")
-    grade = request.args.get("grade", "All")
-    subject = request.args.get("subject", "All")
-    language = request.args.get("language", "All")
-
-    sql = "SELECT * FROM previous_papers WHERE 1=1"
-    params: list = []
-    if state != "All":
-        sql += " AND state_name = ?"
-        params.append(state)
-    if grade != "All":
-        sql += " AND grade = ?"
-        params.append(grade)
-    if subject != "All":
-        sql += " AND subject = ?"
-        params.append(subject)
-    if language != "All":
-        sql += " AND language = ?"
-        params.append(language)
-    sql += " ORDER BY exam_year DESC, id DESC"
-
-    with get_db() as con:
-        papers = [dict(r) for r in con.execute(sql, params).fetchall()]
-    return render_template("papers.html", papers=papers, state=state, grade=grade, subject=subject, language=language)
 
 
 @app.route("/api-docs")

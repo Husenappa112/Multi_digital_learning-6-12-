@@ -73,6 +73,12 @@
             </div>
           </div>
         {% endif %}
+
+        <div class="lang-pills" style="margin-top:10px;margin-bottom:0;">
+          {% for yt in yt_links_for(v.subject, v.grade, v.title, v.state_name) %}
+            <a class="lang-pill" href="{{ yt.url }}" target="_blank" rel="noopener">▶ YouTube ({{ yt.native_name }})</a>
+          {% endfor %}
+        </div>
       </div>
     </article>
   {% else %}

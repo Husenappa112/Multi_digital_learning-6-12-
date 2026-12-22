@@ -87,6 +87,17 @@
         <strong>ℹ️ Dataset Reference:</strong> {{ u.teacher_thoughts }}
       </div>
 
+      <div style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca;padding:10px 14px;border-radius:8px;">
+        <strong style="color:#991b1b;font-size:13px;">▶ Related YouTube Video Lessons for This Unit (All 5 Languages):</strong>
+        <div class="lang-pills" style="margin-top:8px;margin-bottom:0;">
+          {% for yt in yt_links_for(u.subject, u.grade, u.unit_title, u.state_scope) %}
+            <a class="lang-pill" href="{{ yt.url }}" target="_blank" rel="noopener" title="{{ yt.query }}">
+              ▶ {{ yt.native_name }} ({{ yt.channel }})
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
       <div class="table-wrap" style="margin-top:10px;">
         <table>
           <thead>
@@ -121,7 +132,12 @@
 {% else %}
   <article class="card" style="border-left:4px solid var(--accent);margin-bottom:20px;">
     <h3 style="margin-top:0;">No official dataset PDF has been uploaded yet for {{ state }} • {{ grade }} • {{ selected_subject }}.</h3>
-    <p>Only official PDFs from the uploaded dataset are shown here (no synthetic placeholder PDFs). Administrators can upload a verified PDF via the <a href="{{ url_for('admin_panel') if session.get('role') == 'admin' else '#' }}">Admin Console</a>, or jump to an available uploaded dataset syllabus below:</p>
+    <p>Only official PDFs from the uploaded dataset are shown here (no synthetic placeholder PDFs). Watch official YouTube lessons in all 5 languages below or pick an uploaded unit:</p>
+    <div class="lang-pills" style="margin-top:10px;">
+      {% for yt in yt_links_for(selected_subject, grade, '', state) %}
+        <a class="lang-pill" href="{{ yt.url }}" target="_blank" rel="noopener">▶ {{ yt.native_name }} YouTube ({{ yt.channel }})</a>
+      {% endfor %}
+    </div>
   </article>
 {% endif %}
 
@@ -152,41 +168,25 @@
 </section>
 {% endif %}
 
-{% if related_papers or related_books %}
-<section class="grid-2" style="margin-top:24px;">
-  {% if related_books %}
-    <article class="card">
-      <h3 style="margin-top:0;">📚 Official Dataset Textbooks</h3>
-      {% for b in related_books %}
-        <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;align-items:center;">
-          <div>
-            <strong>{{ b.title }}</strong><br>
-            <small style="color:var(--muted);">{{ b.language }} • {{ b.board }}</small>
-          </div>
-          <div style="display:flex;gap:6px;">
-            {% if b.full_pdf_url %}
-              <a class="btn btn-sm btn-emerald" href="{{ b.full_pdf_url }}" target="_blank" rel="noopener">Full PDF</a>
-            {% endif %}
-            <a class="btn btn-sm btn-outline" href="{{ url_for('book_detail', book_id=b.id) }}">Open</a>
-          </div>
+{% if related_books %}
+<section style="margin-top:24px;">
+  <article class="card">
+    <h3 style="margin-top:0;">📚 Official Dataset Textbooks</h3>
+    {% for b in related_books %}
+      <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;align-items:center;">
+        <div>
+          <strong>{{ b.title }}</strong><br>
+          <small style="color:var(--muted);">{{ b.language }} • {{ b.board }}</small>
         </div>
-      {% endfor %}
-    </article>
-  {% endif %}
-  {% if related_papers %}
-    <article class="card">
-      <h3 style="margin-top:0;">📝 Related Previous Question Papers</h3>
-      {% for p in related_papers %}
-        <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;align-items:center;">
-          <div>
-            <strong>{{ p.title }}</strong><br>
-            <small style="color:var(--muted);">{{ p.state_name }} • {{ p.exam_year }}</small>
-          </div>
-          <a class="btn btn-sm btn-outline" href="{{ url_for('previous_papers', grade=grade) }}">View</a>
+        <div style="display:flex;gap:6px;">
+          {% if b.full_pdf_url %}
+            <a class="btn btn-sm btn-emerald" href="{{ b.full_pdf_url }}" target="_blank" rel="noopener">Full PDF</a>
+          {% endif %}
+          <a class="btn btn-sm btn-outline" href="{{ url_for('book_detail', book_id=b.id) }}">Open</a>
         </div>
-      {% endfor %}
-    </article>
-  {% endif %}
+      </div>
+    {% endfor %}
+  </article>
 </section>
 {% endif %}
 {% endblock %}

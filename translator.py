@@ -1,4 +1,7 @@
-"""Deterministic 5-language syllabus & terminology converter (no external API errors)."""
+"""Deterministic 5-language syllabus converter, search normalizer, and YouTube lesson links."""
+
+import re
+from urllib.parse import quote_plus
 
 from database import get_db
 
@@ -63,6 +66,76 @@ KEY_TERMS = {
     "Tamil": "அலகு = Unit | அத்தியாயம் = Chapter | பாடநூல் = Textbook | பகுதி 1 / பகுதி 2 = Part 1 / Part 2 | இயற்கணிதம் / வடிவியல் = Algebra / Geometry | வரலாறு / புவியியல் / குடிமையியல் = History / Geography / Civics",
 }
 
+YOUTUBE_CHANNEL_META = [
+    ("English", "English", "NCERT Official / DIKSHA", "NCERT"),
+    ("Kannada", "ಕನ್ನಡ", "DSERT Samveda", "DSERT Karnataka Samveda"),
+    ("Hindi", "हिन्दी", "PM eVIDYA NCERT", "NCERT PM eVIDYA"),
+    ("Telugu", "తెలుగు", "T-SAT / AP SCERT", "SCERT Telangana AP T-SAT"),
+    ("Tamil", "தமிழ்", "Kalvi TV / TN SCERT", "Samacheer Kalvi TV"),
+]
+
+SEARCH_ALIASES = {
+    "6th": "class 6",
+    "7th": "class 7",
+    "8th": "class 8",
+    "9th": "class 9",
+    "10th": "class 10",
+    "math": "mathematics",
+    "maths": "mathematics",
+    "sci": "science",
+    "ss": "social science",
+    "sst": "social science",
+    "social": "social science",
+    "eng": "english",
+    "hin": "hindi",
+    "kan": "kannada",
+    "tel": "telugu",
+    "tam": "tamil",
+}
+
+
+def normalize_search_tokens(raw_query: str) -> list[str]:
+    """Expand abbreviations and return clean lowercase search tokens."""
+    cleaned = re.sub(r"[^a-zA-Z0-9\u0900-\u0D7F\s]+", " ", (raw_query or "").lower()).strip()
+    if not cleaned:
+        return []
+    tokens: list[str] = []
+    for part in cleaned.split():
+        mapped = SEARCH_ALIASES.get(part, part)
+        for sub in mapped.split():
+            if len(sub) >= 2 and sub not in tokens:
+                tokens.append(sub)
+    return tokens
+
+
+def build_youtube_links(
+    subject: str = "",
+    grade: str = "",
+    topic: str = "",
+    state: str = "",
+) -> list[dict]:
+    """Build related official educational YouTube lesson links across all 5 languages."""
+    clean_topic = re.sub(r"\(Units?\s*\d+[-–]\d+\)|\(20\d{2}-\d{2}\)", "", topic or "").strip()
+    parts = [p for p in (grade, subject, clean_topic) if p and p != "All"]
+    base = " ".join(parts) if parts else "NCERT Class 6 to 10 Government School"
+
+    links = []
+    for lang, native, channel, board_hint in YOUTUBE_CHANNEL_META:
+        # Avoid repeating the language name if subject already equals language
+        lang_tag = "" if lang.lower() in base.lower() else f"in {lang}"
+        state_hint = state if (lang == "Kannada" and state == "Karnataka") else board_hint
+        query = f"{state_hint} {base} {lang_tag}".strip()
+        links.append(
+            {
+                "language": lang,
+                "native_name": native,
+                "channel": channel,
+                "query": query,
+                "url": f"https://www.youtube.com/results?search_query={quote_plus(query)}",
+            }
+        )
+    return links
+
 
 def convert_subject_to_language(target_language: str, subject: str = "Social Science", grade: str = "Class 10") -> dict:
     """Convert syllabus metadata and find real matching official PDFs in the target language."""
@@ -92,6 +165,7 @@ def convert_subject_to_language(target_language: str, subject: str = "Social Sci
                 ).fetchall()
             ]
 
+    yt = next((y for y in build_youtube_links(subject=subject, grade=grade) if y["language"] == lang), None)
     lines = [
         f"Subject in {lang}: {translated_subject}",
         f"Syllabus Terms ({lang}): {KEY_TERMS[lang]}",
@@ -104,10 +178,15 @@ def convert_subject_to_language(target_language: str, subject: str = "Social Sci
     else:
         lines.append(f"• No {lang} PDF was included in the uploaded dataset for {grade} {subject} yet.")
 
+    if yt:
+        lines.append("")
+        lines.append(f"Related YouTube Lesson ({yt['channel']}): {yt['url']}")
+
     return {
         "target_language": lang,
         "translated_subject": translated_subject,
         "translated_text": "\n".join(lines),
         "matching_books": matching_books,
+        "youtube_url": yt["url"] if yt else "",
         "engine": "verified-dataset-converter",
     }

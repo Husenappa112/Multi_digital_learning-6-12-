@@ -99,8 +99,8 @@ BOOKS_SEED = [
     {
         "title": "विज्ञान — फसल उत्पादन एवं प्रबंध (Class 8 Crop Production)",
         "author": "NCERT / ShikshaEdge Hindi Curriculum",
-        "language": "Hindi", "language_code": "hi", "state_name": "Uttar Pradesh",
-        "board": "UPMSP / SCERT Uttar Pradesh", "grade": "Class 8", "subject": "Science",
+        "language": "Hindi", "language_code": "hi", "state_name": "Delhi",
+        "board": "NCERT / CBSE (Delhi)", "grade": "Class 8", "subject": "Science",
         "resource_type": "Textbook",
         "keywords": "hindi, ncert, science, agriculture, kharif, rabi, फसल, विज्ञान",
         "description": "NCERT & UP Board Class 8 Science Chapter 1 in Hindi covering Kharif and Rabi crops, soil preparation, and irrigation.",
@@ -245,8 +245,8 @@ VIDEOS_SEED = [
     {
         "title": "पौधों में पोषण और फसल प्रबंधन (Plant Nutrition & Crop Science)",
         "instructor": "डॉ. राकेश शर्मा (PM e-Vidya NCERT)",
-        "language": "Hindi", "language_code": "hi", "state_name": "Uttar Pradesh",
-        "board": "UPMSP / SCERT Uttar Pradesh", "grade": "Class 8", "subject": "Science",
+        "language": "Hindi", "language_code": "hi", "state_name": "Delhi",
+        "board": "NCERT / CBSE (Delhi)", "grade": "Class 8", "subject": "Science",
         "duration_minutes": 16,
         "keywords": "hindi, ncert, science, crops, photosynthesis, video",
         "description": "Hindi NCERT Science visual lesson covering photosynthesis, Kharif/Rabi crops, and modern drip irrigation.",
@@ -314,8 +314,8 @@ QUIZZES_SEED = [
     },
     {
         "title": "NCERT / UPMSP Class 8 — विज्ञान एवं संविधान प्रश्नोत्तरी (Hindi)",
-        "language": "Hindi", "language_code": "hi", "state_name": "Uttar Pradesh",
-        "board": "UPMSP / SCERT Uttar Pradesh", "grade": "Class 8", "subject": "Science",
+        "language": "Hindi", "language_code": "hi", "state_name": "Delhi",
+        "board": "NCERT / CBSE (Delhi)", "grade": "Class 8", "subject": "Science",
         "description": "Hindi NCERT quiz covering Crop Production and Indian Constitution.",
         "source_dataset": "Kaggle: shikshaedge-ncert-curriculum-dataset & NCERT",
         "questions": [

@@ -3,19 +3,36 @@
 <div class="page-head">
   <div>
     <h1>🔍 Global Library Search</h1>
-    <p>Search results across Class 6–10 Syllabus Chapters, Official Dataset PDFs, Previous Papers, Video Lessons, Quizzes, and Partner States.</p>
+    <p>Search any topic across Class 6–10 Syllabus Chapters, Official Dataset PDFs, Video Lessons, Quizzes, and YouTube Classes in all 5 languages.</p>
   </div>
 </div>
 
 <form method="get" action="{{ url_for('global_search') }}" class="filter-panel">
   <div style="display:flex;gap:10px;">
-    <input type="text" name="q" value="{{ q }}" placeholder="Search e.g. Social Science, Karnataka, Photosynthesis, Class 10, Rational Numbers, Physics...">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search anything: Social Science, Hindi, Maths, Science, Class 10, Karnataka, PDFs...">
     <button type="submit">🔍 Search All</button>
   </div>
 </form>
 
 {% if q %}
-  <p style="color:var(--muted);">Showing matches for <strong>"{{ q }}"</strong>:</p>
+  {% if search_fallback %}
+    <div class="notice" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a;margin-bottom:14px;">
+      Showing recommended dataset resources and <strong>5-language YouTube video lessons</strong> for <strong>"{{ q }}"</strong>.
+    </div>
+  {% else %}
+    <p style="color:var(--muted);">Showing matches for <strong>"{{ q }}"</strong>:</p>
+  {% endif %}
+
+  {% if youtube_links %}
+  <article class="card" style="margin-bottom:20px;border-left:4px solid #dc2626;">
+    <h2 style="margin-top:0;color:#991b1b;font-size:18px;">▶ Related YouTube Lessons for "{{ q }}" (All 5 Languages)</h2>
+    <div class="lang-pills" style="margin-bottom:0;">
+      {% for yt in youtube_links %}
+        <a class="lang-pill" href="{{ yt.url }}" target="_blank" rel="noopener">▶ {{ yt.native_name }} ({{ yt.channel }})</a>
+      {% endfor %}
+    </div>
+  </article>
+  {% endif %}
 
   <h2 style="color:var(--primary);">📖 Syllabus Chapters ({{ results.chapters|length }})</h2>
   <div class="grid">
@@ -59,17 +76,18 @@
     {% endfor %}
   </div>
 
-  {% if results.papers %}
-    <h2 style="color:var(--primary);margin-top:26px;">📝 Previous Question Papers ({{ results.papers|length }})</h2>
+  {% if results.videos %}
+    <h2 style="color:var(--primary);margin-top:26px;">▶ Video Lessons ({{ results.videos|length }})</h2>
     <div class="grid">
-      {% for p in results.papers %}
+      {% for v in results.videos %}
         <article class="card">
           <div>
-            <span class="badge badge-amber">{{ p.state_name }} • {{ p.grade }} • {{ p.exam_year }}</span>
-            <h3 style="margin-top:8px;">{{ p.title }}</h3>
+            <span class="badge">{{ v.language }} • {{ v.grade }} • {{ v.subject }}</span>
+            <h3 style="margin-top:8px;">{{ v.title }}</h3>
+            <p>{{ v.instructor }}</p>
           </div>
           <div class="card-actions">
-            <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_paper_pdf', paper_id=p.id) }}">⬇ Download Paper PDF</a>
+            <a class="btn btn-sm" href="{{ url_for('videos', language=v.language) }}">Open Video Lesson</a>
           </div>
         </article>
       {% endfor %}

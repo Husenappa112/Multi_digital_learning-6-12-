@@ -59,7 +59,24 @@
   </div>
 </form>
 
-<p style="color:var(--muted);font-size:14px;">Showing <strong>{{ books|length }}</strong> verified government-syllabus resource(s).</p>
+{% if not exact_match and books %}
+  <div class="notice" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a;margin-bottom:14px;">
+    Showing <strong>{{ books|length }}</strong> closest matching dataset resource(s) across your selected filters, plus related YouTube lessons in all 5 languages below.
+  </div>
+{% else %}
+  <p style="color:var(--muted);font-size:14px;">Showing <strong>{{ books|length }}</strong> verified government-syllabus resource(s).</p>
+{% endif %}
+
+{% if youtube_links %}
+<article class="card" style="margin-bottom:18px;border-left:4px solid #dc2626;">
+  <strong style="color:#991b1b;">▶ Related YouTube Lessons{% if yt_topic %} for "{{ yt_topic }}"{% endif %} (All 5 Languages):</strong>
+  <div class="lang-pills" style="margin-top:8px;margin-bottom:0;">
+    {% for yt in youtube_links %}
+      <a class="lang-pill" href="{{ yt.url }}" target="_blank" rel="noopener">▶ {{ yt.native_name }} ({{ yt.channel }})</a>
+    {% endfor %}
+  </div>
+</article>
+{% endif %}
 
 <div class="grid">
   {% for b in books %}

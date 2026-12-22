@@ -39,6 +39,18 @@
 </article>
 {% endif %}
 
+<article class="card" style="margin-bottom:20px;border-left:4px solid #dc2626;">
+  <h3 style="margin:0;color:#991b1b;">▶ Watch Related YouTube Video Lessons (All 5 Languages)</h3>
+  <small style="color:var(--muted);">Watch video explanations for {{ unit.grade }} {{ unit.subject }} — {{ chapter.chapter_title }} in any of our 5 languages.</small>
+  <div class="lang-pills" style="margin-top:10px;margin-bottom:0;">
+    {% for yt in yt_links_for(unit.subject, unit.grade, chapter.chapter_title, unit.state_scope) %}
+      <a class="lang-pill" href="{{ yt.url }}" target="_blank" rel="noopener">
+        ▶ {{ yt.native_name }} ({{ yt.channel }})
+      </a>
+    {% endfor %}
+  </div>
+</article>
+
 <!-- Live Language Converter (English <-> Kannada <-> Hindi <-> 5 Languages) -->
 <article class="card" style="margin-bottom:20px;border-left:4px solid var(--emerald);">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
