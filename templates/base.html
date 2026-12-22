@@ -13,7 +13,7 @@
   <header class="topbar">
     <a href="{{ url_for('home') if session.get('user_id') else url_for('login') }}" class="brand">
       <span>📚 {{ ui.brand }}</span>
-      <span class="brand-badge">CLASS 6–12 • 5 LANGUAGES</span>
+      <span class="brand-badge">CLASSES 6–10 • 5 LANGUAGES</span>
     </a>
 
     {% if session.get('user_id') %}
@@ -23,11 +23,9 @@
         <a href="{{ url_for('syllabus_navigator') }}">📖 {{ ui.nav_syllabus }}</a>
         <a href="{{ url_for('dashboard') }}">{{ ui.nav_library }}</a>
         <a href="{{ url_for('previous_papers') }}">{{ ui.nav_papers }}</a>
-        <a href="{{ url_for('flashcards_page') }}">⚡ Flashcards</a>
         <a href="{{ url_for('videos') }}">{{ ui.nav_videos }}</a>
         <a href="{{ url_for('quizzes') }}">{{ ui.nav_quizzes }}</a>
         <a href="{{ url_for('states_explorer') }}">{{ ui.nav_states }}</a>
-        <a href="{{ url_for('chatbot_page') }}">🤖 {{ ui.nav_chatbot }}</a>
         <a href="{{ url_for('student_hub') }}">🎓 Study Hub</a>
         {% if session.get('role') in ['teacher', 'admin'] %}
           <a href="{{ url_for('teacher_upload') }}">{{ ui.nav_upload }}</a>
@@ -79,14 +77,8 @@
     {% block content %}{% endblock %}
   </main>
 
-  {% if session.get('user_id') %}
-    <a href="{{ url_for('chatbot_page') }}" title="Ask Class 6–12 Gemini AI Tutor" style="position:fixed;right:22px;bottom:22px;z-index:80;background:linear-gradient(135deg,#0f3554,#d97706);color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;box-shadow:0 8px 24px rgba(15,53,84,0.28);text-decoration:none;">
-      🤖 AI Syllabus Tutor (6th–12th)
-    </a>
-  {% endif %}
-
   <footer>
-    <strong>{{ ui.brand }}</strong> • Classes 6–12 • 5 Languages (English, Kannada, Hindi, Telugu, Tamil) • NCERT / DSERT / KTBS / SCERT Only
+    <strong>{{ ui.brand }}</strong> • Classes 6–10 • 5 Languages (English, Kannada, Hindi, Telugu, Tamil) • Official Dataset PDFs Only
     {% if session.get('user_id') %}
       • <a href="{{ url_for('about_page') }}">About</a> • <a href="{{ url_for('states_explorer') }}">State Data</a> • <a href="{{ url_for('api_docs') }}">REST API</a>
     {% endif %}

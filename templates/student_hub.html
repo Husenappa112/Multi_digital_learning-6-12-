@@ -3,11 +3,10 @@
 <div class="page-head">
   <div>
     <h1>🎓 My Student Learning Hub</h1>
-    <p>Track completed Class 6–12 chapters, personal revision notes, bookmarked textbooks, and quiz scores in one place.</p>
+    <p>Track completed Class 6–10 chapters, personal revision notes, bookmarked textbooks, and quiz scores in one place.</p>
   </div>
   <div style="display:flex;gap:8px;">
     <a class="btn btn-sm" href="{{ url_for('syllabus_navigator') }}">📖 Continue Syllabus</a>
-    <a class="btn btn-sm btn-emerald" href="{{ url_for('flashcards_page') }}">⚡ Exam Flashcards</a>
   </div>
 </div>
 
@@ -42,7 +41,7 @@
         <a class="btn btn-sm btn-outline" href="{{ url_for('chapter_detail', chapter_id=c.id) }}">Review</a>
       </div>
     {% else %}
-      <p>Open any chapter in <a href="{{ url_for('syllabus_navigator') }}">Class 6–12 Syllabus</a> and click "Mark Completed" to track your progress!</p>
+      <p>Open any chapter in <a href="{{ url_for('syllabus_navigator') }}">Class 6–10 Syllabus</a> and click "Mark Completed" to track your progress!</p>
     {% endfor %}
   </article>
 

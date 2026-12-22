@@ -159,22 +159,6 @@ BOOKS_SEED = [
         ),
         "source_dataset": "Kaggle: ncert-qa-dataset & NCERT Syllabus",
     },
-    {
-        "title": "Computer Science — Python Programming & Algorithms (Class 11)",
-        "author": "NCERT / CBSE ICT Curriculum",
-        "language": "English", "language_code": "en", "state_name": "Karnataka",
-        "board": "NCERT (Central / KVS / JNV)", "grade": "Class 11", "subject": "Computer Science & ICT",
-        "resource_type": "Textbook",
-        "keywords": "english, python, algorithms, computer science, programming, ncert",
-        "description": "Senior secondary Computer Science module covering problem solving, flowcharts, variables, loops, and functions in Python.",
-        "content_text": (
-            "Unit: Problem Solving & Python Programming\n\n"
-            "1. Algorithm: Step-by-step finite sequence of instructions.\n"
-            "2. Data Types: int, float, str, bool, list, tuple, dict.\n"
-            "3. Control Flow: if-elif-else, for/while loops."
-        ),
-        "source_dataset": "NCERT Class 11 Computer Science Syllabus",
-    },
 
     # --- TAMIL (Tamil Nadu SCERT Samacheer Kalvi) ---
     {

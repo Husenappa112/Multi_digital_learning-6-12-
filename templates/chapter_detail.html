@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div style="margin-bottom:14px;">
-  <a href="{{ url_for('syllabus_navigator', grade=unit.grade, stream=unit.stream, subject=unit.subject) }}">← Back to {{ unit.grade }} {{ unit.subject }} Syllabus</a>
+  <a href="{{ url_for('syllabus_navigator', grade=unit.grade, subject=unit.subject) }}">← Back to {{ unit.grade }} {{ unit.subject }} Syllabus</a>
 </div>
 
 <article class="card" style="margin-bottom:20px;">
@@ -24,14 +24,20 @@
           </button>
         </form>
       {% endif %}
-      <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_chapter_pdf', chapter_id=chapter.id) }}">⬇ Download Chapter PDF</a>
+      <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_chapter_pdf', chapter_id=chapter.id) }}">⬇ Download Official PDF</a>
       {% if unit.full_pdf_url %}
-        <a class="btn btn-sm btn-accent" href="{{ unit.full_pdf_url }}" target="_blank" rel="noopener">📥 Full Official Textbook PDF ↗</a>
+        <a class="btn btn-sm btn-accent" href="{{ unit.full_pdf_url }}" target="_blank" rel="noopener">📖 Open Official PDF ↗</a>
       {% endif %}
-      <a class="btn btn-sm btn-outline" href="{{ url_for('chatbot_page', grade=unit.grade, subject=unit.subject) }}">🤖 Ask AI Tutor</a>
     </div>
   </div>
 </article>
+
+{% if chapter.official_chapter_pdf_url %}
+<article class="card" style="margin-bottom:20px;">
+  <h2 style="margin-top:0;">📄 Official Dataset PDF Viewer</h2>
+  <iframe src="{{ chapter.official_chapter_pdf_url }}" title="{{ chapter.chapter_title }}" style="width:100%;height:680px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;"></iframe>
+</article>
+{% endif %}
 
 <!-- Live Language Converter (English <-> Kannada <-> Hindi <-> 5 Languages) -->
 <article class="card" style="margin-bottom:20px;border-left:4px solid var(--emerald);">

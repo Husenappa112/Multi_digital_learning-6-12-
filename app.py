@@ -21,14 +21,13 @@ from werkzeug.utils import secure_filename
 from api import api_bp
 from database import BASE_DIR, UPLOAD_DIR, get_db, init_db
 from i18n import (
+    ALLOWED_STATES,
     CLASS_SUBJECTS,
     GOVT_BOARDS,
     GRADES,
     LANGUAGES,
     LANGUAGE_BY_NAME,
     RESOURCE_TYPES,
-    STREAMS,
-    STREAM_SUBJECTS,
     SUBJECTS,
     get_ui_strings,
 )
@@ -46,7 +45,7 @@ def _load_dotenv() -> None:
             continue
         key, val = line.split("=", 1)
         key, val = key.strip(), val.strip().strip('"').strip("'")
-        if key and val and val != "your_gemini_api_key_here":
+        if key and val:
             os.environ[key] = val
 
 
@@ -93,22 +92,18 @@ def inject_globals():
     with get_db() as con:
         states_nav = [r["state_name"] for r in con.execute("SELECT state_name FROM states_education ORDER BY state_name").fetchall()]
         notifs = [dict(r) for r in con.execute("SELECT * FROM notifications ORDER BY id DESC LIMIT 4").fetchall()]
-    gkey = (session.get("gemini_api_key") or os.environ.get("GEMINI_API_KEY") or "").strip()
     return {
         "ui": get_ui_strings(ui_lang),
         "ui_lang": ui_lang,
         "ui_dir": lang_meta["direction"],
         "all_languages": LANGUAGES,
         "grades": GRADES,
-        "streams": STREAMS,
-        "stream_subjects": STREAM_SUBJECTS,
         "subjects": SUBJECTS,
         "class_subjects": CLASS_SUBJECTS,
         "govt_boards": GOVT_BOARDS,
         "resource_types": RESOURCE_TYPES,
-        "all_states_nav": states_nav,
+        "all_states_nav": states_nav or ALLOWED_STATES,
         "recent_notifications": notifs,
-        "gemini_configured": bool(gkey and gkey != "your_gemini_api_key_here"),
     }
 
 
@@ -175,7 +170,6 @@ def home():
             "full_pdfs": con.execute("SELECT COUNT(*) FROM books WHERE full_pdf_url != ''").fetchone()[0],
             "videos": con.execute("SELECT COUNT(*) FROM videos").fetchone()[0],
             "quizzes": con.execute("SELECT COUNT(*) FROM quizzes").fetchone()[0],
-            "kaggle_qa": con.execute("SELECT COUNT(*) FROM kaggle_curriculum_qa").fetchone()[0],
             "syllabus_units": con.execute("SELECT COUNT(*) FROM syllabus_units").fetchone()[0],
             "syllabus_chapters": con.execute("SELECT COUNT(*) FROM syllabus_chapters").fetchone()[0],
             "previous_papers": con.execute("SELECT COUNT(*) FROM previous_papers").fetchone()[0],
@@ -188,7 +182,7 @@ def home():
             dict(r)
             for r in con.execute(
                 """
-                SELECT id, title, author, language, state_name, board, grade, subject, stream, resource_type, full_pdf_url
+                SELECT id, title, author, language, state_name, board, grade, subject, resource_type, full_pdf_url
                 FROM books
                 ORDER BY CASE WHEN full_pdf_url != '' THEN 0 ELSE 1 END, id ASC
                 LIMIT 8
@@ -202,7 +196,6 @@ def home():
                 SELECT state_name, board_code, board_name, primary_language,
                        govt_schools_total, govt_library_pct, govt_computer_pct, govt_internet_pct, total_enrollment
                 FROM states_education
-                WHERE state_name IN ('Karnataka', 'Maharashtra', 'Tamil Nadu', 'Uttar Pradesh', 'Bihar', 'West Bengal', 'Kerala', 'Gujarat', 'Delhi', 'Telangana')
                 ORDER BY state_name
                 """
             ).fetchall()
@@ -493,14 +486,6 @@ def book_detail(book_id: int):
             return redirect(url_for("dashboard"))
         con.execute("UPDATE books SET views_count = views_count + 1 WHERE id = ?", (book_id,))
         book_dict = dict(book)
-
-        related_qa = [
-            dict(r)
-            for r in con.execute(
-                "SELECT * FROM kaggle_curriculum_qa WHERE language = ? OR subject = ? LIMIT 6",
-                (book_dict["language"], book_dict["subject"]),
-            ).fetchall()
-        ]
         is_bookmarked = False
         if session.get("user_id"):
             is_bookmarked = (
@@ -510,7 +495,7 @@ def book_detail(book_id: int):
                 ).fetchone()
                 is not None
             )
-    return render_template("book_detail.html", book=book_dict, related_qa=related_qa, is_bookmarked=is_bookmarked)
+    return render_template("book_detail.html", book=book_dict, is_bookmarked=is_bookmarked)
 
 
 @app.route("/books/<int:book_id>/bookmark", methods=["POST"])
@@ -719,25 +704,6 @@ def take_quiz(quiz_id: int):
     return render_template("quiz.html", quiz=dict(quiz), questions=questions, result=result)
 
 
-@app.route("/kaggle-bank")
-def kaggle_bank():
-    q = (request.args.get("q") or "").strip().lower()
-    language = request.args.get("language", "All")
-    sql = "SELECT * FROM kaggle_curriculum_qa WHERE 1=1"
-    params: list = []
-    if language != "All":
-        sql += " AND language = ?"
-        params.append(language)
-    if q:
-        sql += " AND (lower(question) LIKE ? OR lower(answer) LIKE ? OR lower(subject) LIKE ?)"
-        like_q = f"%{q}%"
-        params.extend([like_q, like_q, like_q])
-    sql += " LIMIT 40"
-    with get_db() as con:
-        records = [dict(r) for r in con.execute(sql, params).fetchall()]
-    return render_template("kaggle_bank.html", records=records, q=request.args.get("q", ""), language=language)
-
-
 @app.route("/teacher/upload", methods=["GET", "POST"])
 def teacher_upload():
     guard = _require_teacher_or_admin()
@@ -768,6 +734,7 @@ def teacher_upload():
             content_text = request.form.get("content_text", "").strip()
 
             saved_rel_path = None
+            full_pdf_url = ""
             uploaded = request.files.get("attachment")
             if uploaded and uploaded.filename:
                 if not _allowed_file(uploaded.filename, ALLOWED_DOC_EXTENSIONS):
@@ -777,11 +744,19 @@ def teacher_upload():
                 dest = UPLOAD_DIR / fname
                 uploaded.save(dest)
                 saved_rel_path = fname
-                if not content_text and fname.lower().endswith((".txt", ".md")):
+                if fname.lower().endswith(".pdf"):
+                    full_pdf_url = url_for("uploaded_file", filename=fname)
+                    if not content_text:
+                        content_text = f"Official uploaded PDF resource: {title} ({grade} {subject} - {lang_meta['name']})."
+                elif not content_text and fname.lower().endswith((".txt", ".md")):
                     content_text = dest.read_text(encoding="utf-8", errors="replace")[:15000]
 
-            if not title or not description or not content_text:
-                flash("Title, description, and study content are required.")
+            if grade not in GRADES:
+                flash("Only Classes 6 to 10 are supported.")
+                return render_template("teacher_upload.html", states=states)
+
+            if not title or not description or (not content_text and not full_pdf_url):
+                flash("Title, description, and either study content or a PDF file are required.")
                 return render_template("teacher_upload.html", states=states)
 
             with get_db() as con:
@@ -790,14 +765,14 @@ def teacher_upload():
                     INSERT INTO books (
                         title, author, language, language_code, state_name, board, grade,
                         subject, resource_type, keywords, description, content_text,
-                        file_path, uploaded_by, is_govt_syllabus, source_dataset
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+                        file_path, full_pdf_url, uploaded_by, is_govt_syllabus, source_dataset
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
                     """,
                     (
                         title, author, lang_meta["name"], lang_meta["code"], state_name,
                         board, grade, subject, resource_type, keywords, description,
-                        content_text, saved_rel_path, session.get("user_name", "Teacher"),
-                        "Teacher Government Syllabus Upload",
+                        content_text, saved_rel_path, full_pdf_url, session.get("user_name", "Teacher"),
+                        "Teacher Official Upload",
                     ),
                 )
             flash("Government syllabus e-book/study material published to the library!")
@@ -976,14 +951,28 @@ def admin_add_syllabus():
     state_scope = request.form.get("state_scope", "Karnataka").strip()
     board = request.form.get("board", "DSERT / KTBS Karnataka").strip()
     grade = request.form.get("grade", "Class 6").strip()
-    stream = request.form.get("stream", "General (Class 6-10)").strip()
+    if grade not in GRADES:
+        flash("Only Classes 6 to 10 are supported.")
+        return redirect(url_for("admin_panel"))
+    stream = "General (Class 6-10)"
     subject = request.form.get("subject", "Social Science").strip()
     unit_title = request.form.get("unit_title", "").strip()
     language = request.form.get("language", "English").strip()
+    if language not in LANGUAGE_BY_NAME:
+        language = "English"
     full_pdf_url = request.form.get("full_pdf_url", "").strip()
     teacher_thoughts = request.form.get("teacher_thoughts", "").strip()
     chapter_title = request.form.get("chapter_title", "").strip()
     study_notes = request.form.get("study_notes", "").strip()
+
+    pdf_file = request.files.get("pdf_file")
+    if pdf_file and pdf_file.filename:
+        if not _allowed_file(pdf_file.filename, {"pdf"}):
+            flash("Only official .pdf files are supported for syllabus upload.")
+            return redirect(url_for("admin_panel"))
+        fname = f"{secrets.token_hex(4)}_{secure_filename(pdf_file.filename)}"
+        pdf_file.save(UPLOAD_DIR / fname)
+        full_pdf_url = url_for("uploaded_file", filename=fname)
 
     if not unit_title or not chapter_title:
         flash("Unit title and Chapter title are required.")
@@ -1003,9 +992,9 @@ def admin_add_syllabus():
             """,
             (
                 state_scope, board, grade, stream, subject, next_unit_num, unit_title,
-                unit_title, language, full_pdf_url or "https://ncert.nic.in/textbook.php",
-                full_pdf_url, teacher_thoughts or "Official Board-approved syllabus unit.",
-                f"Prepared for {state_scope} {grade} {subject} exams.",
+                unit_title, language, full_pdf_url,
+                full_pdf_url, teacher_thoughts or f"Admin uploaded official syllabus unit for {state_scope} {grade} {subject}.",
+                f"{board} {grade} {subject}",
             ),
         )
         unit_id = cur.lastrowid
@@ -1019,13 +1008,13 @@ def admin_add_syllabus():
             """,
             (
                 unit_id, chapter_title, language,
-                f"Understand {chapter_title} under {grade} {subject}.",
                 f"{grade} | {subject} | {chapter_title}",
-                study_notes or f"Official syllabus notes for {chapter_title}.",
-                teacher_thoughts or "Link chapter concepts with textbook exercises.",
-                f"Explain the core principles of {chapter_title}.",
-                full_pdf_url or "https://ncert.nic.in/textbook.php",
-                f"Admin Added Syllabus ({board})",
+                f"{unit_title} — {chapter_title}",
+                study_notes or f"Official chapter PDF attached: {chapter_title}",
+                teacher_thoughts or "",
+                "",
+                full_pdf_url,
+                f"Admin Uploaded Official Syllabus ({board})",
             ),
         )
     _log_activity("Admin Added Syllabus", f"{state_scope} {grade} {subject}: {unit_title} / {chapter_title}")
@@ -1134,17 +1123,9 @@ def admin_delete_quiz(quiz_id: int):
 @app.route("/syllabus")
 def syllabus_navigator():
     state = request.args.get("state") or session.get("user_state", "Karnataka")
-    grade = request.args.get("grade", "Class 6")
+    grade = request.args.get("grade", "Class 10")
     if grade not in GRADES:
-        grade = "Class 6"
-
-    is_senior = grade in ("Class 11", "Class 12")
-    selected_stream = request.args.get("stream")
-    if is_senior:
-        if selected_stream not in ("Science Stream", "Commerce Stream", "Arts & Humanities Stream"):
-            selected_stream = "Science Stream"
-    else:
-        selected_stream = "General (Class 6-10)"
+        grade = "Class 10"
 
     with get_db() as con:
         state_row = con.execute("SELECT * FROM states_education WHERE state_name = ?", (state,)).fetchone()
@@ -1154,7 +1135,7 @@ def syllabus_navigator():
         state_info = dict(state_row)
         primary_lang = state_info["primary_language"]
 
-        raw_subjs = STREAM_SUBJECTS.get(selected_stream) if is_senior else CLASS_SUBJECTS.get(grade, SUBJECTS)
+        raw_subjs = CLASS_SUBJECTS.get(grade, SUBJECTS)
         subject_options = []
         if primary_lang in ("Kannada", "Tamil", "Telugu", "Hindi", "English") and primary_lang in raw_subjs:
             subject_options.append(primary_lang)
@@ -1171,26 +1152,11 @@ def syllabus_navigator():
             """
             SELECT * FROM syllabus_units
             WHERE grade = ?
-              AND (state_scope = ? OR state_scope LIKE 'All States%')
-              AND (
-                    subject = ?
-                 OR (? IN ('Kannada','Tamil','Telugu','Hindi','English') AND subject = 'Regional Language' AND language = ?)
-              )
-            ORDER BY CASE WHEN unit_title LIKE 'Dataset:%' THEN 0 WHEN state_scope = ? THEN 1 ELSE 2 END, unit_number, id
+              AND subject = ?
+            ORDER BY CASE WHEN state_scope = ? THEN 0 ELSE 1 END, unit_number, id
             """,
-            (grade, state, selected_subject, selected_subject, selected_subject, state),
+            (grade, selected_subject, state),
         ).fetchall()
-
-        # Fallback for the 5 language subjects across grades when a specific grade uses state board language syllabus
-        if not unit_rows and selected_subject in ("Kannada", "Tamil", "Telugu", "Hindi", "English"):
-            unit_rows = con.execute(
-                """
-                SELECT * FROM syllabus_units
-                WHERE subject = ? OR (subject = 'Regional Language' AND language = ?)
-                ORDER BY CASE WHEN unit_title LIKE 'Dataset:%' THEN 0 ELSE 1 END, unit_number, id
-                """,
-                (selected_subject, selected_subject),
-            ).fetchall()
 
         for u in unit_rows:
             u_dict = dict(u)
@@ -1202,6 +1168,20 @@ def syllabus_navigator():
                 ).fetchall()
             ]
             units.append(u_dict)
+
+        all_dataset_units = [
+            dict(r)
+            for r in con.execute(
+                """
+                SELECT su.id, su.state_scope, su.grade, su.subject, su.language, su.unit_title, su.full_pdf_url,
+                       COUNT(sc.id) AS chapter_count
+                FROM syllabus_units su
+                LEFT JOIN syllabus_chapters sc ON sc.unit_id = su.id
+                GROUP BY su.id
+                ORDER BY su.grade, su.subject, su.language
+                """
+            ).fetchall()
+        ]
 
         related_papers = [
             dict(p)
@@ -1223,11 +1203,10 @@ def syllabus_navigator():
         state=state,
         state_info=state_info,
         grade=grade,
-        is_senior=is_senior,
-        selected_stream=selected_stream,
         subject_options=subject_options,
         selected_subject=selected_subject,
         units=units,
+        all_dataset_units=all_dataset_units,
         related_papers=related_papers,
         related_books=related_books,
     )
@@ -1384,61 +1363,6 @@ def student_hub():
     return render_template("student_hub.html", completed=completed, notes=notes, bookmarks=bookmarks, attempts=attempts)
 
 
-@app.route("/flashcards")
-def flashcards_page():
-    grade = request.args.get("grade", "All")
-    subject = request.args.get("subject", "All")
-    language = request.args.get("language", "All")
-
-    cards = []
-    with get_db() as con:
-        sql = """
-            SELECT sc.id, sc.chapter_title, sc.key_concepts, sc.teacher_relation_notes,
-                   su.grade, su.subject, sc.language
-            FROM syllabus_chapters sc
-            JOIN syllabus_units su ON su.id = sc.unit_id
-            WHERE 1=1
-        """
-        params: list = []
-        if grade != "All":
-            sql += " AND su.grade = ?"
-            params.append(grade)
-        if subject != "All":
-            sql += " AND su.subject = ?"
-            params.append(subject)
-        if language != "All":
-            sql += " AND sc.language = ?"
-            params.append(language)
-        sql += " ORDER BY RANDOM() LIMIT 12"
-        for r in con.execute(sql, params).fetchall():
-            cards.append({
-                "id": r["id"],
-                "front": f"{r['grade']} • {r['subject']}: {r['chapter_title']}",
-                "back": f"{r['key_concepts']}\n\n{r['teacher_relation_notes']}",
-                "language": r["language"],
-            })
-
-        # Add Kaggle NCERT Q&A flashcards too
-        qa_sql = "SELECT question, answer, subject, grade, language FROM kaggle_curriculum_qa WHERE 1=1"
-        qa_params: list = []
-        if language != "All":
-            qa_sql += " AND language = ?"
-            qa_params.append(language)
-        if subject != "All":
-            qa_sql += " AND subject = ?"
-            qa_params.append(subject)
-        qa_sql += " ORDER BY RANDOM() LIMIT 8"
-        for q in con.execute(qa_sql, qa_params).fetchall():
-            cards.append({
-                "id": 0,
-                "front": f"[NCERT QA • {q['subject']}] {q['question']}",
-                "back": q["answer"],
-                "language": q["language"],
-            })
-
-    return render_template("flashcards.html", cards=cards, grade=grade, subject=subject, language=language)
-
-
 @app.route("/papers")
 def previous_papers():
     state = request.args.get("state", "All")
@@ -1465,18 +1389,6 @@ def previous_papers():
     with get_db() as con:
         papers = [dict(r) for r in con.execute(sql, params).fetchall()]
     return render_template("papers.html", papers=papers, state=state, grade=grade, subject=subject, language=language)
-
-
-@app.route("/chatbot")
-def chatbot_page():
-    with get_db() as con:
-        history = [
-            dict(r)
-            for r in con.execute(
-                "SELECT * FROM chat_history ORDER BY id DESC LIMIT 12"
-            ).fetchall()
-        ]
-    return render_template("chatbot.html", history=list(reversed(history)))
 
 
 @app.route("/api-docs")

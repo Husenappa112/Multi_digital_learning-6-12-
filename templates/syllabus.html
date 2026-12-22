@@ -2,18 +2,20 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>📖 Class 6–12 Class-Wise, Stream-Wise &amp; Subject-Wise Syllabus</h1>
-    <p>Choose your State, Class (6th to 12th), Stream (for 11th/12th), and Subject to inspect every Unit, Chapter, Full Textbook PDF, and Teacher Advice.</p>
+    <h1>📖 Class 6–10 Class-Wise &amp; Subject-Wise Syllabus (Uploaded Dataset)</h1>
+    <p>Choose your State, Class (6th to 10th), and Subject to view real unit-wise &amp; chapter-wise PDFs from your verified dataset.</p>
   </div>
-  <a class="btn btn-emerald" href="{{ url_for('api.download_subject_syllabus_pdf', state=state, grade=grade, subject=selected_subject) }}">
-    ⬇ Download {{ grade }} {{ selected_subject }} Syllabus PDF
-  </a>
+  {% if units and units[0].full_pdf_url %}
+    <a class="btn btn-emerald" href="{{ url_for('api.download_subject_syllabus_pdf', state=state, grade=grade, subject=selected_subject) }}">
+      ⬇ Download {{ grade }} {{ selected_subject }} Official PDF
+    </a>
+  {% endif %}
 </div>
 
 <form method="get" class="filter-panel">
-  <div class="filter-grid" style="grid-template-columns:1.3fr 1fr {{ '1.2fr' if is_senior else '' }} 1.2fr auto;">
+  <div class="filter-grid" style="grid-template-columns:1.3fr 1fr 1.2fr auto;">
     <div>
-      <label style="font-size:12px;font-weight:700;color:var(--muted);">1. State / UT</label>
+      <label style="font-size:12px;font-weight:700;color:var(--muted);">1. State</label>
       <select name="state" onchange="this.form.submit()">
         {% for st in all_states_nav %}
           <option value="{{ st }}" {% if st == state %}selected{% endif %}>{{ st }}</option>
@@ -21,23 +23,13 @@
       </select>
     </div>
     <div>
-      <label style="font-size:12px;font-weight:700;color:var(--muted);">2. Class (6th–12th)</label>
+      <label style="font-size:12px;font-weight:700;color:var(--muted);">2. Class (6th–10th)</label>
       <select name="grade" onchange="this.form.submit()">
         {% for g in grades %}
           <option value="{{ g }}" {% if g == grade %}selected{% endif %}>{{ g }}</option>
         {% endfor %}
       </select>
     </div>
-    {% if is_senior %}
-      <div>
-        <label style="font-size:12px;font-weight:700;color:var(--muted);">2b. Stream (Class 11–12)</label>
-        <select name="stream" onchange="this.form.submit()">
-          {% for str in ['Science Stream', 'Commerce Stream', 'Arts & Humanities Stream'] %}
-            <option value="{{ str }}" {% if str == selected_stream %}selected{% endif %}>{{ str }}</option>
-          {% endfor %}
-        </select>
-      </div>
-    {% endif %}
     <div>
       <label style="font-size:12px;font-weight:700;color:var(--muted);">3. Subject</label>
       <select name="subject" onchange="this.form.submit()">
@@ -50,27 +42,17 @@
   </div>
 </form>
 
-<!-- Class 6-12 Quick Tabs -->
+<!-- Class 6-10 Quick Tabs -->
 <div class="lang-pills">
   {% for g in grades %}
-    <a class="lang-pill {{ 'active' if g == grade else '' }}" href="{{ url_for('syllabus_navigator', state=state, grade=g, stream=selected_stream) }}">{{ g }}</a>
+    <a class="lang-pill {{ 'active' if g == grade else '' }}" href="{{ url_for('syllabus_navigator', state=state, grade=g) }}">{{ g }}</a>
   {% endfor %}
 </div>
-
-{% if is_senior %}
-<div class="lang-pills" style="margin-top:6px;">
-  {% for str in ['Science Stream', 'Commerce Stream', 'Arts & Humanities Stream'] %}
-    <a class="lang-pill {{ 'active' if str == selected_stream else '' }}" style="{{ 'background:var(--accent);border-color:var(--accent);color:#fff;' if str == selected_stream else '' }}" href="{{ url_for('syllabus_navigator', state=state, grade=grade, stream=str) }}">
-      🎓 {{ str }}
-    </a>
-  {% endfor %}
-</div>
-{% endif %}
 
 <!-- Subject Quick Tabs -->
 <div class="lang-pills" style="margin-top:6px;">
   {% for s in subject_options %}
-    <a class="lang-pill {{ 'active' if s == selected_subject else '' }}" style="{{ 'background:var(--emerald);border-color:var(--emerald);color:#fff;' if s == selected_subject else '' }}" href="{{ url_for('syllabus_navigator', state=state, grade=grade, stream=selected_stream, subject=s) }}">
+    <a class="lang-pill {{ 'active' if s == selected_subject else '' }}" style="{{ 'background:var(--emerald);border-color:var(--emerald);color:#fff;' if s == selected_subject else '' }}" href="{{ url_for('syllabus_navigator', state=state, grade=grade, subject=s) }}">
       📘 {{ s }}
     </a>
   {% endfor %}
@@ -80,7 +62,7 @@
   <div class="badges">
     <span class="badge">{{ state }}</span>
     <span class="badge badge-emerald">{{ state_info.board_name }}</span>
-    <span class="badge badge-amber">{{ grade }} • {{ selected_stream }} • {{ selected_subject }}</span>
+    <span class="badge badge-amber">{{ grade }} • {{ selected_subject }}</span>
   </div>
   <p style="margin-top:6px;">{{ state_info.syllabus_overview }}</p>
 </article>
@@ -96,14 +78,13 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           {% if u.full_pdf_url %}
-            <a class="btn btn-sm btn-emerald" href="{{ u.full_pdf_url }}" target="_blank" rel="noopener">📥 Download Full Official Textbook PDF ↗</a>
+            <a class="btn btn-sm btn-emerald" href="{{ u.full_pdf_url }}" target="_blank" rel="noopener">📥 Open Official Textbook PDF ↗</a>
           {% endif %}
-          <a class="btn btn-sm btn-outline" href="{{ u.official_pdf_url }}" target="_blank" rel="noopener">🏛️ Official Board Portal ↗</a>
         </div>
       </div>
 
       <div style="background:#f8fafc;border-left:4px solid var(--accent);padding:12px 14px;border-radius:8px;font-size:13.5px;">
-        <strong>👩‍🏫 Teacher Thoughts &amp; Exam Advice:</strong> {{ u.teacher_thoughts }} {{ u.exam_advice }}
+        <strong>ℹ️ Dataset Reference:</strong> {{ u.teacher_thoughts }}
       </div>
 
       <div class="table-wrap" style="margin-top:10px;">
@@ -111,7 +92,7 @@
           <thead>
             <tr>
               <th>Ch #</th>
-              <th>Chapter Title</th>
+              <th>Chapter / Part PDF</th>
               <th>Medium</th>
               <th>Source</th>
               <th>Actions</th>
@@ -126,8 +107,8 @@
                 <td><small style="color:var(--muted);">{{ ch.source_dataset }}</small></td>
                 <td>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <a class="btn btn-sm" href="{{ url_for('chapter_detail', chapter_id=ch.id) }}">📖 Study &amp; Translate</a>
-                    <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_chapter_pdf', chapter_id=ch.id) }}">⬇ Chapter PDF</a>
+                    <a class="btn btn-sm" href="{{ url_for('chapter_detail', chapter_id=ch.id) }}">📖 View PDF &amp; Convert</a>
+                    <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_chapter_pdf', chapter_id=ch.id) }}">⬇ Download PDF</a>
                   </div>
                 </td>
               </tr>
@@ -138,17 +119,44 @@
     </article>
   {% endfor %}
 {% else %}
-  <article class="card">
-    <h3>No units found for {{ state }} • {{ grade }} • {{ selected_subject }}</h3>
-    <p>Select another subject or check the E-Books Library for multilingual textbooks.</p>
+  <article class="card" style="border-left:4px solid var(--accent);margin-bottom:20px;">
+    <h3 style="margin-top:0;">No official dataset PDF has been uploaded yet for {{ state }} • {{ grade }} • {{ selected_subject }}.</h3>
+    <p>Only official PDFs from the uploaded dataset are shown here (no synthetic placeholder PDFs). Administrators can upload a verified PDF via the <a href="{{ url_for('admin_panel') if session.get('role') == 'admin' else '#' }}">Admin Console</a>, or jump to an available uploaded dataset syllabus below:</p>
   </article>
+{% endif %}
+
+{% if all_dataset_units %}
+<section style="margin-top:24px;">
+  <h2 style="color:var(--primary);margin-bottom:10px;">📂 All Uploaded Official Dataset Units ({{ all_dataset_units|length }} Units)</h2>
+  <div class="grid">
+    {% for du in all_dataset_units %}
+      <article class="card">
+        <div>
+          <div class="badges">
+            <span class="badge">{{ du.grade }}</span>
+            <span class="badge badge-emerald">{{ du.subject }}</span>
+            <span class="badge badge-amber">{{ du.language }}</span>
+          </div>
+          <h3 style="margin-top:8px;font-size:15.5px;">{{ du.unit_title }}</h3>
+          <p><strong>Chapters / PDFs:</strong> {{ du.chapter_count }}</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-sm" href="{{ url_for('syllabus_navigator', state=state, grade=du.grade, subject=du.subject) }}">Open Unit</a>
+          {% if du.full_pdf_url %}
+            <a class="btn btn-sm btn-emerald" href="{{ du.full_pdf_url }}" target="_blank" rel="noopener">📄 PDF</a>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
 {% endif %}
 
 {% if related_papers or related_books %}
 <section class="grid-2" style="margin-top:24px;">
   {% if related_books %}
     <article class="card">
-      <h3 style="margin-top:0;">📚 Full Textbooks &amp; Regional Guides</h3>
+      <h3 style="margin-top:0;">📚 Official Dataset Textbooks</h3>
       {% for b in related_books %}
         <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;align-items:center;">
           <div>
@@ -174,7 +182,7 @@
             <strong>{{ p.title }}</strong><br>
             <small style="color:var(--muted);">{{ p.state_name }} • {{ p.exam_year }}</small>
           </div>
-          <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_paper_pdf', paper_id=p.id) }}">⬇ PDF</a>
+          <a class="btn btn-sm btn-outline" href="{{ url_for('previous_papers', grade=grade) }}">View</a>
         </div>
       {% endfor %}
     </article>

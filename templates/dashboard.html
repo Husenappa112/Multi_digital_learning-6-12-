@@ -35,14 +35,14 @@
     </select>
 
     <select name="state">
-      <option value="All">All States (36)</option>
+      <option value="All">All States (5)</option>
       {% for st in states %}
         <option value="{{ st }}" {% if state == st %}selected{% endif %}>{{ st }}</option>
       {% endfor %}
     </select>
 
     <select name="grade">
-      <option value="All">All Classes (6–12)</option>
+      <option value="All">All Classes (6–10)</option>
       {% for g in grades %}
         <option value="{{ g }}" {% if grade == g %}selected{% endif %}>{{ g }}</option>
       {% endfor %}

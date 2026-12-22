@@ -59,34 +59,30 @@
 <div class="grid-2" style="margin-bottom:26px;">
   <article class="card">
     <h2 style="margin-top:0;">📖 Admin-Only: Add New Syllabus Unit &amp; Chapter</h2>
-    <form method="post" action="{{ url_for('admin_add_syllabus') }}">
+    <form method="post" action="{{ url_for('admin_add_syllabus') }}" enctype="multipart/form-data">
       <div class="grid-2" style="gap:10px;">
-        <div class="form-group"><label>State / UT</label>
+        <div class="form-group"><label>State</label>
           <select name="state_scope">{% for st in states %}<option value="{{ st }}">{{ st }}</option>{% endfor %}</select>
         </div>
         <div class="form-group"><label>Board</label><input name="board" value="DSERT / KTBS Karnataka" required></div>
       </div>
       <div class="grid-2" style="gap:10px;">
-        <div class="form-group"><label>Class (6–12)</label>
+        <div class="form-group"><label>Class (6–10)</label>
           <select name="grade">{% for g in grades %}<option>{{ g }}</option>{% endfor %}</select>
         </div>
-        <div class="form-group"><label>Stream</label>
-          <select name="stream">{% for str in streams %}<option>{{ str }}</option>{% endfor %}</select>
-        </div>
-      </div>
-      <div class="grid-2" style="gap:10px;">
         <div class="form-group"><label>Subject</label>
           <select name="subject">{% for s in subjects %}<option>{{ s }}</option>{% endfor %}</select>
         </div>
-        <div class="form-group"><label>Language</label>
-          <select name="language">{% for l in all_languages %}<option value="{{ l.name }}">{{ l.name }}</option>{% endfor %}</select>
-        </div>
       </div>
-      <div class="form-group"><label>Unit / Part Title</label><input name="unit_title" required placeholder="e.g., Social Science Part 2 — Modern Karnataka"></div>
-      <div class="form-group"><label>Chapter Title</label><input name="chapter_title" required placeholder="e.g., 1: Unification of Karnataka"></div>
-      <div class="form-group"><label>Official Full PDF URL (Optional)</label><input name="full_pdf_url" placeholder="https://..."></div>
-      <div class="form-group"><label>Teacher Thoughts / Advice</label><input name="teacher_thoughts" placeholder="Key takeaways & exam strategy..."></div>
-      <div class="form-group"><label>Chapter Study Notes</label><textarea name="study_notes" rows="3" required></textarea></div>
+      <div class="form-group"><label>Language (5 Supported)</label>
+        <select name="language">{% for l in all_languages %}<option value="{{ l.name }}">{{ l.native_name }} ({{ l.name }})</option>{% endfor %}</select>
+      </div>
+      <div class="form-group"><label>Unit / Part Title</label><input name="unit_title" required placeholder="e.g., Class 6 Kannada — Nali Kali / Sahitya"></div>
+      <div class="form-group"><label>Chapter Title</label><input name="chapter_title" required placeholder="e.g., Chapter 1 Official Textbook"></div>
+      <div class="form-group"><label>Upload Official Chapter PDF (.pdf)</label><input type="file" name="pdf_file" accept=".pdf"></div>
+      <div class="form-group"><label>Or Official PDF URL (Optional)</label><input name="full_pdf_url" placeholder="https://... or /static/dataset_pdfs/..."></div>
+      <div class="form-group"><label>Teacher Notes / Reference (Optional)</label><input name="teacher_thoughts" placeholder="Official syllabus note..."></div>
+      <div class="form-group"><label>Chapter Description / Index</label><textarea name="study_notes" rows="2" placeholder="Official chapter summary or topic list..."></textarea></div>
       <button type="submit" class="btn-emerald">Publish Official Syllabus</button>
     </form>
   </article>

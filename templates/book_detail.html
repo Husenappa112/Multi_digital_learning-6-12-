@@ -22,12 +22,12 @@
       <button type="button" id="font-dec" class="btn-sm btn-outline">A-</button>
       <button type="button" id="font-inc" class="btn-sm btn-outline">A+</button>
       {% if book.full_pdf_url %}
-        <a class="btn btn-sm btn-accent" href="{{ book.full_pdf_url }}" target="_blank" rel="noopener">📥 Full Official Textbook PDF ↗</a>
+        <a class="btn btn-sm btn-accent" href="{{ book.full_pdf_url }}" target="_blank" rel="noopener">📖 Open Official PDF ↗</a>
+        <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_book', book_id=book.id, format='pdf') }}">⬇ Download PDF</a>
       {% endif %}
-      <a class="btn btn-sm btn-emerald" href="{{ url_for('api.download_book', book_id=book.id, format='pdf') }}">⬇ Study Pack PDF</a>
-      <a class="btn btn-sm btn-outline" href="{{ url_for('api.download_book', book_id=book.id, format='txt') }}">⬇ TXT</a>
+      <a class="btn btn-sm btn-outline" href="{{ url_for('api.download_book', book_id=book.id, format='txt') }}">⬇ Index TXT</a>
       {% if book.file_path %}
-        <a class="btn btn-sm btn-accent" href="{{ url_for('uploaded_file', filename=book.file_path) }}" target="_blank">📎 Teacher Attachment</a>
+        <a class="btn btn-sm btn-accent" href="{{ url_for('uploaded_file', filename=book.file_path) }}" target="_blank">📎 Uploaded File</a>
       {% endif %}
       {% if session.get('user_id') %}
         <form method="post" action="{{ url_for('toggle_bookmark', book_id=book.id) }}" style="margin:0;">
@@ -60,22 +60,11 @@
 
 <div id="reader-paper" class="reader-paper">{{ book.content_text }}</div>
 
-{% if related_qa %}
-<section style="margin-top:28px;">
-  <h2 style="color:var(--primary);">🧠 Related Kaggle NCERT Curriculum Q&amp;A Notes</h2>
-  <div class="grid">
-    {% for qa in related_qa %}
-      <article class="card">
-        <div>
-          <span class="badge">{{ qa.language }} • {{ qa.subject }}</span>
-          <h3 style="margin-top:8px;font-size:15px;">{{ qa.question }}</h3>
-          <p style="margin-top:6px;">{{ qa.answer }}</p>
-        </div>
-        <small style="color:var(--muted);">Dataset: {{ qa.dataset_slug }}</small>
-      </article>
-    {% endfor %}
-  </div>
-</section>
+{% if book.full_pdf_url %}
+<article class="card" style="margin-top:20px;">
+  <h2 style="margin-top:0;">📄 Official Textbook PDF Preview</h2>
+  <iframe src="{{ book.full_pdf_url }}" title="{{ book.title }}" style="width:100%;height:700px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;"></iframe>
+</article>
 {% endif %}
 
 <script>
@@ -84,12 +73,10 @@ async function convertBookLang() {
   const box = document.getElementById('book-translated-box');
   box.style.display = 'block';
   box.textContent = `Converting into ${target}...`;
-  const text = document.getElementById('reader-paper').textContent;
   const res = await fetch('/api/translate', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({
-      text,
       target_language: target,
       subject: {{ book.subject | tojson }},
       grade: {{ book.grade | tojson }}
