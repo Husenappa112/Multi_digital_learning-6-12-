@@ -3,7 +3,7 @@
 <!-- HERO + GLOBAL SEARCH + LIVE STATS -->
 <section class="hero">
   <div>
-    <span class="hero-tag">🏛️ {{ ui.govt_only_badge }} • Classes 6 to 12 • 36 States &amp; UTs • 12 Languages</span>
+    <span class="hero-tag">🏛️ {{ ui.govt_only_badge }} • Classes 6 to 12 • 36 States &amp; UTs • 5 Languages</span>
     <h1>{{ ui.hero_title }}</h1>
     <p>{{ ui.hero_sub }}</p>
 
@@ -70,7 +70,7 @@
 
     <article class="card">
       <div>
-        <span class="badge">{{ stats.books }} Books • 12 Languages</span>
+        <span class="badge">{{ stats.books }} Books • 5 Languages</span>
         <h3>📚 E-Books &amp; Full PDFs</h3>
         <p>Browse NCERT, DSERT, Samacheer Kalvi, Balbharati &amp; SCERT books, convert languages, and download complete Part 1 &amp; 2 PDFs.</p>
       </div>
@@ -90,7 +90,7 @@
       <div>
         <span class="badge badge-emerald">Gemini 2.5 Flash + Local</span>
         <h3>🤖 AI Syllabus Tutor</h3>
-        <p>Ask Class 6–12 doubts across all subjects in any of the 12 Indian languages, grounded in NCERT/SCERT chapters &amp; Kaggle Q&amp;A.</p>
+        <p>Ask Class 6–12 doubts across all subjects in any of the 5 Indian languages (English, Kannada, Hindi, Telugu, Tamil), grounded in NCERT/SCERT chapters &amp; Kaggle Q&amp;A.</p>
       </div>
       <div class="card-actions"><a class="btn btn-sm btn-emerald" href="{{ url_for('chatbot_page') }}">Open /chatbot</a></div>
     </article>
@@ -99,7 +99,7 @@
       <div>
         <span class="badge">{{ stats.videos }} Video Lessons</span>
         <h3>▶ Interactive Video Lessons</h3>
-        <p>Slide-by-slide blackboard concepts with Web Speech API voice narration across all 12 languages + teacher video playback.</p>
+        <p>Slide-by-slide blackboard concepts with Web Speech API voice narration across all 5 languages + teacher video playback.</p>
       </div>
       <div class="card-actions"><a class="btn btn-sm" href="{{ url_for('videos') }}">Open /videos</a></div>
     </article>
@@ -145,7 +145,7 @@
 
 <!-- 12 INDIAN LANGUAGES RIBBON -->
 <section style="margin-top:28px;">
-  <h2 style="color:var(--primary);margin-bottom:8px;">🌐 Browse by Mother Tongue (12 Government School Languages)</h2>
+  <h2 style="color:var(--primary);margin-bottom:8px;">🌐 Browse by Mother Tongue (5 Government School Languages)</h2>
   <div class="lang-pills">
     {% for lang in all_languages %}
       <a class="lang-pill" href="{{ url_for('dashboard', language=lang.name) }}" title="{{ lang.primary_states }}">
@@ -344,7 +344,7 @@
   <div class="grid" style="margin-top:14px;">
     <div style="background:#f8fafc;padding:15px;border-radius:10px;border:1px solid var(--border);">
       <h3 style="margin-top:0;">🎯 Key Problems Solved</h3>
-      <p style="font-size:13.5px;">Eliminates language barriers (English ↔ Kannada ↔ Hindi ↔ 12 languages), bridges rural digital/library gaps revealed by Kaggle data, and removes the need to visit multiple websites for books, videos, papers, and quizzes.</p>
+      <p style="font-size:13.5px;">Eliminates language barriers (English ↔ Kannada ↔ Hindi ↔ 5 languages), bridges rural digital/library gaps revealed by Kaggle data, and removes the need to visit multiple websites for books, videos, papers, and quizzes.</p>
     </div>
     <div style="background:#f8fafc;padding:15px;border-radius:10px;border:1px solid var(--border);">
       <h3 style="margin-top:0;">📊 Verified Data Sources</h3>

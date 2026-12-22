@@ -3,7 +3,7 @@
 <div class="page-head">
   <div>
     <h1>▶ Multilingual Educational Video Lessons</h1>
-    <p>Interactive blackboard slides with multi-language voice narration and uploaded video playback across 12 Indian languages.</p>
+    <p>Interactive blackboard slides with multi-language voice narration and uploaded video playback across 5 Indian languages (English, Kannada, Hindi, Telugu, Tamil).</p>
   </div>
 </div>
 
@@ -11,7 +11,7 @@
   <div class="filter-grid">
     <input type="text" name="q" value="{{ q }}" placeholder="Search video lesson topic...">
     <select name="language">
-      <option value="All">All Languages (12)</option>
+      <option value="All">All Languages (5)</option>
       {% for lang in all_languages %}
         <option value="{{ lang.name }}" {% if language == lang.name %}selected{% endif %}>{{ lang.native_name }} ({{ lang.name }})</option>
       {% endfor %}

@@ -137,9 +137,9 @@ def ask_syllabus_tutor(
 
     system_instruction = (
         "You are an expert, friendly Indian Government School Teacher and Tutor for Classes 6 to 12 "
-        "(NCERT, Karnataka DSERT/KTBS, and all State SCERT Boards). "
-        "You cover ALL fundamentals and ALL subjects from Class 6 to Class 12: Regional Languages (Kannada, Tamil, Telugu, Marathi, Bengali, Malayalam, Gujarati, Odia, Punjabi, Urdu), "
-        "English, Hindi, Mathematics, Science, Physics, Chemistry, Biology, Social Science (History, Geography, Civics, Economics), Computer Science & ICT, and Accountancy. "
+        "(NCERT, Karnataka DSERT/KTBS, and State SCERT Boards). "
+        "You cover ALL fundamentals and ALL subjects from Class 6 to Class 12 across our 5 supported languages (English, Kannada, Hindi, Telugu, Tamil): "
+        "Mathematics, Science, Physics, Chemistry, Biology, Social Science (History, Geography, Civics, Economics), Computer Science & ICT, and Accountancy. "
         f"Current student context — State: {state_name}, Class: {grade}, Subject: {subject}, Preferred Language: {language}. "
         f"Explain clearly step-by-step in {language} (using clear simple terms, formulas, real-life connections, and exam tips). "
         "Strictly adhere to government school syllabi."
@@ -151,7 +151,7 @@ def ask_syllabus_tutor(
     )
 
     last_err = None
-    for model_id in ("gemini-2.5-flash", "gemini-flash-latest"):
+    for model_id in ("gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-3.8-flash"):
         try:
             client = genai.Client(api_key=resolved_key)
             response = client.models.generate_content(
@@ -196,11 +196,7 @@ MULTILINGUAL_TERM_GLOSSARY = {
     },
     "Telugu": {
         "heading": "తెలుగు అనువాదం మరియు పాఠ్య సారాంశం (Telugu Syllabus Translation)",
-        "terms": "Social Science = సాంఘిక శాస్త్రం | History = చరిత్ర | Geography = భూగోళ శాస్త్రం | Civics = పౌరశాస్త్రం | Economics = అర్థశాస్త్రం | Science = ವಿజ్ఞాన శాస్త్రం | Mathematics = గణితం",
-    },
-    "Marathi": {
-        "heading": "मराठी भाषांतर व अभ्यासक्रम सारांश (Marathi Syllabus Translation)",
-        "terms": "Social Science = सामाजिक शास्त्र | History = इतिहास | Geography = भूगोल | Civics = नागरिकशास्त्र | Economics = अर्थशास्त्र | Science = विज्ञान | Mathematics = गणित",
+        "terms": "Social Science = సాంఘిక శాస్త్రం | History = చరిత్ర | Geography = భూగోళ శాస్త్రం | Civics = పౌరశాస్త్రం | Economics = అర్థశాస్త్రం | Science = విజ్ఞాన శాస్త్రం | Mathematics = గణితం",
     },
 }
 
@@ -215,7 +211,7 @@ def translate_educational_text(
     """Convert syllabus chapter/study text into the student's chosen language."""
     resolved_key = (api_key or os.environ.get("GEMINI_API_KEY") or "").strip()
     if resolved_key and resolved_key != "your_gemini_api_key_here":
-        for model_id in ("gemini-2.5-flash", "gemini-flash-latest"):
+        for model_id in ("gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-3.8-flash"):
             try:
                 client = genai.Client(api_key=resolved_key)
                 response = client.models.generate_content(

@@ -3,14 +3,14 @@
 <div class="page-head">
   <div>
     <h1>📝 Multilingual Government Syllabus Quizzes</h1>
-    <p>Practice MCQ assessments across NCERT, DSERT, Samacheer Kalvi, Balbharati, WBBSE, and SCERT syllabi in 12 languages.</p>
+    <p>Practice MCQ assessments across NCERT, DSERT, Samacheer Kalvi, Balbharati, WBBSE, and SCERT syllabi in 5 languages.</p>
   </div>
 </div>
 
 <form method="get" class="filter-panel">
   <div class="filter-grid">
     <select name="language">
-      <option value="All">All Languages (12)</option>
+      <option value="All">All Languages (5)</option>
       {% for lang in all_languages %}
         <option value="{{ lang.name }}" {% if language == lang.name %}selected{% endif %}>{{ lang.native_name }} ({{ lang.name }})</option>
       {% endfor %}

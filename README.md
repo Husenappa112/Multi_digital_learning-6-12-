@@ -1,6 +1,6 @@
 # Digital Library and Knowledge Sharing Platform for Government Schools (Classes 6–12)
 
-A comprehensive, full-stack **Multilingual Digital Library, Government Syllabus Explorer, Assessment Platform, and Gemini AI Tutor** built specifically for government school students and teachers across **all 36 Indian States & Union Territories**, supporting **12 Indian Languages**, **Classes 6 to 12**, and **3 Senior Secondary Streams (Science, Commerce, Arts & Humanities)**.
+A comprehensive, full-stack **Multilingual Digital Library, Government Syllabus Explorer, Assessment Platform, and Gemini AI Tutor** built specifically for government school students and teachers across **all 36 Indian States & Union Territories**, supporting **5 Indian Languages (English, Kannada, Hindi, Telugu, and Tamil)**, **Classes 6 to 12**, and **3 Senior Secondary Streams (Science, Commerce, Arts & Humanities)**.
 
 ---
 
@@ -58,24 +58,17 @@ Students studying in Indian government schools often face structural barriers wh
 
 ---
 
-## 3. Multilingual Coverage (12 Indian Languages)
+## 3. Multilingual Coverage (5 Indian Languages)
 
-The interface and educational content support **12 Government-recognized Indian Languages**:
+The interface and educational content support **5 Government-recognized Indian Languages**:
 
 | Code | Language | Native Script | Script Family | Primary State Boards |
 |---|---|---|---|---|
-| `en` | English | English | Latin (LTR) | All India (NCERT / CBSE / State English Medium) |
-| `kn` | Kannada | ಕನ್ನಡ | Kannada (LTR) | Karnataka (DSERT / KTBS / KSEAB) |
-| `hi` | Hindi | हिन्दी | Devanagari (LTR) | UP, Bihar, Rajasthan, MP, Haryana, HP, UK, JH, CG, Delhi |
-| `ta` | Tamil | தமிழ் | Tamil (LTR) | Tamil Nadu, Puducherry (Samacheer Kalvi) |
-| `te` | Telugu | తెలుగు | Telugu (LTR) | Andhra Pradesh, Telangana (SCERT AP & TS) |
-| `mr` | Marathi | मराठी | Devanagari (LTR) | Maharashtra, Goa (Balbharati / SCERT) |
-| `bn` | Bengali | বাংলা | Bengali (LTR) | West Bengal, Tripura (WBBSE / TBSE) |
-| `ml` | Malayalam | മലയാളം | Malayalam (LTR) | Kerala, Lakshadweep (SCERT Kerala) |
-| `gu` | Gujarati | ગુજરાતી | Gujarati (LTR) | Gujarat, DNH & DD (GCERT / GSEB) |
-| `or` | Odia | ଓଡ଼ିଆ | Odia (LTR) | Odisha (OSEPA / BSE Odisha) |
-| `pa` | Punjabi | ਪੰਜਾਬੀ | Gurmukhi (LTR) | Punjab, Chandigarh (PSEB / SCERT) |
-| `ur` | Urdu | اردو | Perso-Arabic (**RTL**) | Jammu & Kashmir, Telangana, Karnataka, UP, Bihar |
+| `en` | English | English | Latin | All India (NCERT / CBSE / State English Medium) |
+| `kn` | Kannada | ಕನ್ನಡ | Kannada | Karnataka (DSERT / KTBS / KSEAB) |
+| `hi` | Hindi | हिन्दी | Devanagari | UP, Bihar, Rajasthan, MP, Haryana, HP, UK, JH, CG, Delhi |
+| `te` | Telugu | తెలుగు | Telugu | Andhra Pradesh, Telangana (SCERT AP & TS) |
+| `ta` | Tamil | தமிழ் | Tamil | Tamil Nadu, Puducherry (Samacheer Kalvi) |
 
 ---
 
@@ -142,21 +135,24 @@ python scripts/extract_kaggle_db.py --reset
 
 ---
 
-## 7. Custom Role Portals & Admin Activity Monitoring
+## 7. Login-First Gate, Custom Role Portals & Admin Activity Monitoring
 
-| Role | Custom Login URL | Demo Credentials | Permissions |
-|---|---|---|---|
-| **Student** | `/login/student` | `student@govschool.edu.in` / `student123` | Browse syllabi, convert languages, download full PDFs, track progress, save notes, flashcards, quizzes, AI tutor |
-| **Teacher** | `/login/teacher` | `teacher@govschool.edu.in` / `teacher123` | All student tools + upload study materials, video lessons, and quizzes (`/teacher/upload`) |
-| **Administrator** | `/login/admin` | `admin@govschool.edu.in` / `admin123` | **Admin-only**: Monitor registered & logged-in students, inspect student & teacher activities, add official syllabi (`/admin/syllabus/add`), publish notifications (`/admin/notifications/add`), full CRUD |
+- **Login-First Gateway:** Visitors see the Login & Registration screen (`/login`) before accessing the Home Page (`/`) or any learning resources.
+- **All Registered Emails in Admin Console:** Every registered Student, Teacher, and Administrator email is visible inside `/admin` alongside online/offline status and real-time activity logs.
+
+| Role | Custom Login URL | Permissions |
+|---|---|---|
+| **Student** | `/login/student` | Browse syllabi, convert languages, download unit/full PDFs, track progress, save notes, flashcards, quizzes, Gemini AI tutor |
+| **Teacher** | `/login/teacher` | All student tools + upload study materials, video lessons, and quizzes (`/teacher/upload`) |
+| **Administrator** | `/login/admin` | **Admin-only**: View all registered emails, monitor student & teacher activities, add official syllabi (`/admin/syllabus/add`), publish notifications (`/admin/notifications/add`), full CRUD |
 
 ---
 
 ## 8. Gemini AI Syllabus Tutor & Language Converter
 
-- Implemented in `chatbot.py` using the official **`google-genai`** Python SDK (`from google import genai; from google.genai import types`, model `gemini-2.5-flash` with `gemini-flash-latest` fallback).
-- Grounded via SQLite retrieval (`syllabus_chapters`, `previous_papers`, `kaggle_curriculum_qa`) for Classes 6–12 across all subjects and 12 languages.
-- **Zero-crash offline fallback:** Works immediately using the local NCERT/SCERT database even before a Gemini key is entered, and switches to live Gemini AI as soon as `GEMINI_API_KEY` is configured in `.env` or the Chatbot UI.
+- Implemented in `chatbot.py` using the official **`google-genai`** Python SDK (`from google import genai; from google.genai import types`, model `gemini-3.5-flash-lite` with `gemini-flash-latest` fallback).
+- Grounded via SQLite retrieval (`syllabus_chapters`, `previous_papers`, `kaggle_curriculum_qa`) for Classes 6–12 across all subjects and all 5 languages (English, Kannada, Hindi, Telugu, Tamil).
+- **Zero-crash offline fallback:** Works immediately using the local NCERT/SCERT database and switches to live Gemini AI whenever `GEMINI_API_KEY` is configured in `.env`.
 
 ---
 
@@ -165,7 +161,7 @@ python scripts/extract_kaggle_db.py --reset
 | Method | Endpoint | Purpose |
 |---|---|---|
 | `GET` | `/api/health` | Service status & database table counts |
-| `GET` | `/api/languages` | List all 12 supported Indian languages |
+| `GET` | `/api/languages` | List all 5 supported Indian languages |
 | `GET` | `/api/states` & `/api/states/<name>` | Kaggle state-wise stats & state board details |
 | `GET` | `/api/syllabus` | Supported boards, grades (6–12), streams & subjects |
 | `GET` | `/api/syllabus/units?state=...&grade=...&stream=...&subject=...` | Class-wise, Stream-wise & Subject-wise units + chapters |
@@ -177,7 +173,7 @@ python scripts/extract_kaggle_db.py --reset
 | `GET` | `/api/videos`, `POST`, `DELETE` | Multilingual interactive video lessons |
 | `GET` | `/api/quizzes`, `POST /api/quizzes/<id>/submit` | Fetch & auto-grade MCQ quizzes |
 | `GET` | `/api/kaggle-qa` | Search extracted Kaggle NCERT Q&A bank |
-| `POST` | `/api/translate` | Convert chapter/book content into any of the 12 languages |
+| `POST` | `/api/translate` | Convert chapter/book content into any of the 5 languages |
 | `POST` | `/api/chat`, `POST /api/chat/config`, `GET /api/chat/status` | Gemini AI Tutor endpoints |
 | `GET` | `/api/notifications`, `GET /api/stats` | Admin notifications & aggregated Kaggle analytics |
 

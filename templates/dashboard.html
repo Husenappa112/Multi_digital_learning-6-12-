@@ -3,7 +3,7 @@
 <div class="page-head">
   <div>
     <h1>📚 Multilingual Government Syllabus E-Library</h1>
-    <p>Centralized NCERT, DSERT, and State Board textbooks &amp; study materials across 12 Indian languages.</p>
+    <p>Centralized NCERT, DSERT, and State Board textbooks &amp; study materials across 5 Indian languages (English, Kannada, Hindi, Telugu, Tamil).</p>
   </div>
   {% if session.get('user_id') %}
     <div>
@@ -15,7 +15,7 @@
 </div>
 
 <div class="lang-pills">
-  <a class="lang-pill {{ 'active' if language == 'All' else '' }}" href="{{ url_for('dashboard', q=q, state=state, grade=grade, subject=subject) }}">All (12)</a>
+  <a class="lang-pill {{ 'active' if language == 'All' else '' }}" href="{{ url_for('dashboard', q=q, state=state, grade=grade, subject=subject) }}">All (5)</a>
   {% for lang in all_languages %}
     <a class="lang-pill {{ 'active' if language == lang.name else '' }}" href="{{ url_for('dashboard', language=lang.name, q=q, state=state, grade=grade, subject=subject) }}">
       {{ lang.native_name }}
@@ -28,7 +28,7 @@
     <input type="text" name="q" value="{{ q }}" placeholder="{{ ui.search_placeholder }}">
 
     <select name="language">
-      <option value="All">All Languages (12)</option>
+      <option value="All">All Languages (5)</option>
       {% for lang in all_languages %}
         <option value="{{ lang.name }}" {% if language == lang.name %}selected{% endif %}>{{ lang.native_name }} ({{ lang.name }})</option>
       {% endfor %}

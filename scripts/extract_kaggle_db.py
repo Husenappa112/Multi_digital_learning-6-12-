@@ -338,7 +338,7 @@ def seed_database(download_if_missing: bool = True, reset: bool = False) -> dict
                         "NCERT Hornbill & History Reading Comprehension (Kaggle Extract)",
                         "NCERT / Kaggle Instructions Dataset",
                         "English", "en", "Chandigarh",
-                        "NCERT (Central / KVS / JNV)", "Class 11", "Language & Literature",
+                        "NCERT (Central / KVS / JNV)", "Class 11", "English",
                         "Study Guide", "english, hornbill, literature, tutankhamun, reading, ncert",
                         "Chapter comprehension questions and answers extracted from Kaggle ncert-instructions-dataset.",
                         f"NCERT Class 11 Reading & Comprehension Bank:\n\n{lit_snippets}",
@@ -393,11 +393,13 @@ def seed_database(download_if_missing: bool = True, reset: bool = False) -> dict
                         (quiz_id, q_text, a, b, c, d, ans, exp),
                     )
 
-            # Seed Demo Student, Teacher, Admin accounts
+            # Seed 3 exact Admin accounts + Student & Teacher accounts
             demo_users = [
+                ("Shivakumar", "shivakumar.crb446@gmail.com", "Shivu@8050", "admin", "Kannada", "Karnataka", "Class 10", "Platform Administrator"),
+                ("Hemanth", "hemanthn6443@gmail.com", "Hemanth@123", "admin", "English", "Karnataka", "Class 10", "Platform Administrator"),
+                ("Kishore", "kishormirjkar027@gmail.com", "Kishore@123", "admin", "English", "Karnataka", "Class 10", "Platform Administrator"),
                 ("Aarav Gowda", "student@govschool.edu.in", "student123", "student", "Kannada", "Karnataka", "Class 8", "Govt High School, Mysuru"),
                 ("Meenakshi Devi", "teacher@govschool.edu.in", "teacher123", "teacher", "Hindi", "Uttar Pradesh", "Class 8", "Govt Model Inter College, Lucknow"),
-                ("State Syllabus Admin", "admin@govschool.edu.in", "admin123", "admin", "English", "Karnataka", "Class 10", "Directorate of State Education (DSERT/NCERT)"),
             ]
             for name, email, pwd, role, pref_lang, state, grade, school in demo_users:
                 con.execute(

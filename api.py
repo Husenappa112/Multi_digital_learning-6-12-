@@ -557,7 +557,7 @@ def list_syllabus_units():
         sql += " AND stream = ?"
         params.append(stream)
     if subject != "All":
-        if subject in ("Kannada", "Tamil", "Telugu", "Marathi", "Bengali", "Malayalam", "Gujarati", "Odia", "Punjabi", "Urdu"):
+        if subject in ("Kannada", "Tamil", "Telugu", "Hindi", "English"):
             sql += " AND (subject = ? OR (subject = 'Regional Language' AND language = ?))"
             params.extend([subject, subject])
         else:
@@ -623,7 +623,7 @@ def download_subject_syllabus_pdf():
             """
             SELECT * FROM syllabus_units
             WHERE grade = ? AND (state_scope = ? OR state_scope LIKE 'All States%')
-              AND (subject = ? OR (? IN ('Kannada','Tamil','Telugu','Marathi','Bengali','Malayalam','Gujarati','Odia','Punjabi','Urdu') AND subject = 'Regional Language' AND language = ?))
+              AND (subject = ? OR (? IN ('Kannada','Tamil','Telugu','Hindi','English') AND subject = 'Regional Language' AND language = ?))
             ORDER BY unit_number, id
             """,
             (grade, state, subject, subject, subject),

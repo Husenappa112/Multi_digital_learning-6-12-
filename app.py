@@ -47,7 +47,7 @@ def _load_dotenv() -> None:
         key, val = line.split("=", 1)
         key, val = key.strip(), val.strip().strip('"').strip("'")
         if key and val and val != "your_gemini_api_key_here":
-            os.environ.setdefault(key, val)
+            os.environ[key] = val
 
 
 _load_dotenv()
@@ -134,6 +134,27 @@ def _require_admin_only():
     if not session.get("user_id") or session.get("role") != "admin":
         flash("Administrator login is required to access this section.")
         return redirect(url_for("login_admin"))
+    return None
+
+
+@app.before_request
+def require_login_gate():
+    """Instagram-style gate: require Login / Register before accessing Home or any platform page."""
+    open_endpoints = {
+        "login",
+        "login_teacher",
+        "login_admin",
+        "register",
+        "set_ui_language",
+        "static",
+        "api.health",
+    }
+    if request.endpoint in open_endpoints or request.endpoint is None:
+        return None
+    if not session.get("user_id"):
+        if request.path.startswith("/api/"):
+            return {"error": "Authentication required. Please log in first."}, 401
+        return redirect(url_for("login"))
     return None
 
 
@@ -358,7 +379,7 @@ def _handle_portal_login(portal_role: str, template_name: str):
                 return redirect(url_for("admin_panel"))
             if user["role"] == "teacher":
                 return redirect(url_for("teacher_upload"))
-            return redirect(url_for("syllabus_navigator"))
+            return redirect(url_for("home"))
         flash("Invalid email or password.")
     return render_template(template_name, portal_role=portal_role)
 
@@ -392,7 +413,7 @@ def logout():
     session.clear()
     session["ui_lang"] = ui_lang
     flash("You have been logged out.")
-    return redirect(url_for("home"))
+    return redirect(url_for("login"))
 
 
 @app.route("/dashboard")
@@ -924,6 +945,12 @@ def admin_panel():
             dict(r)
             for r in con.execute("SELECT * FROM notifications ORDER BY id DESC").fetchall()
         ]
+        all_users = [
+            dict(r)
+            for r in con.execute(
+                "SELECT id, name, email, role, preferred_language, state_name, grade_level, school_name, is_logged_in, last_login, created_at FROM users ORDER BY id DESC"
+            ).fetchall()
+        ]
     return render_template(
         "admin.html",
         books=books,
@@ -932,6 +959,7 @@ def admin_panel():
         states=states,
         lang_stats=lang_stats,
         monitor=monitor,
+        all_users=all_users,
         students_list=students_list,
         teachers_list=teachers_list,
         student_activities=student_activities,
@@ -1128,11 +1156,10 @@ def syllabus_navigator():
 
         raw_subjs = STREAM_SUBJECTS.get(selected_stream) if is_senior else CLASS_SUBJECTS.get(grade, SUBJECTS)
         subject_options = []
+        if primary_lang in ("Kannada", "Tamil", "Telugu", "Hindi", "English") and primary_lang in raw_subjs:
+            subject_options.append(primary_lang)
         for s in raw_subjs:
-            if s == "Regional Language":
-                if primary_lang not in ("English", "Hindi"):
-                    subject_options.append(primary_lang)
-            elif s not in subject_options:
+            if s not in subject_options:
                 subject_options.append(s)
 
         selected_subject = request.args.get("subject")
@@ -1147,22 +1174,22 @@ def syllabus_navigator():
               AND (state_scope = ? OR state_scope LIKE 'All States%')
               AND (
                     subject = ?
-                 OR (? = ? AND subject = 'Regional Language' AND language = ?)
+                 OR (? IN ('Kannada','Tamil','Telugu','Hindi','English') AND subject = 'Regional Language' AND language = ?)
               )
-            ORDER BY CASE WHEN state_scope = ? THEN 0 ELSE 1 END, unit_number, id
+            ORDER BY CASE WHEN unit_title LIKE 'Dataset:%' THEN 0 WHEN state_scope = ? THEN 1 ELSE 2 END, unit_number, id
             """,
-            (grade, state, selected_subject, selected_subject, primary_lang, primary_lang, state),
+            (grade, state, selected_subject, selected_subject, selected_subject, state),
         ).fetchall()
 
-        # Fallback for state regional languages across other classes (e.g. Class 7-9 Tamil/Marathi/Telugu)
-        if not unit_rows and selected_subject == primary_lang:
+        # Fallback for the 5 language subjects across grades when a specific grade uses state board language syllabus
+        if not unit_rows and selected_subject in ("Kannada", "Tamil", "Telugu", "Hindi", "English"):
             unit_rows = con.execute(
                 """
                 SELECT * FROM syllabus_units
-                WHERE (state_scope = ? OR language = ?) AND (subject = ? OR subject = 'Regional Language')
-                ORDER BY unit_number, id
+                WHERE subject = ? OR (subject = 'Regional Language' AND language = ?)
+                ORDER BY CASE WHEN unit_title LIKE 'Dataset:%' THEN 0 ELSE 1 END, unit_number, id
                 """,
-                (state, primary_lang, primary_lang),
+                (selected_subject, selected_subject),
             ).fetchall()
 
         for u in unit_rows:

@@ -28,7 +28,7 @@
       {% endfor %}
     </select>
     <select name="language">
-      <option value="All">All Languages (12)</option>
+      <option value="All">All Languages (5)</option>
       {% for lang in all_languages %}
         <option value="{{ lang.name }}" {% if language == lang.name %}selected{% endif %}>{{ lang.native_name }}</option>
       {% endfor %}

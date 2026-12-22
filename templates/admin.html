@@ -11,21 +11,48 @@
 <!-- Live Student & Teacher Counts -->
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:22px;">
   <article class="card" style="text-align:center;border-top:4px solid var(--primary);">
-    <strong style="font-size:28px;color:var(--primary);">{{ monitor.students_registered }}</strong>
-    <span style="color:var(--muted);font-size:13.5px;">Students Registered</span>
+    <strong style="font-size:28px;color:var(--primary);">{{ all_users|length }}</strong>
+    <span style="color:var(--muted);font-size:13.5px;">Total Registered Accounts</span>
   </article>
   <article class="card" style="text-align:center;border-top:4px solid var(--emerald);">
-    <strong style="font-size:28px;color:var(--emerald);">{{ monitor.students_logged_in }}</strong>
-    <span style="color:var(--muted);font-size:13.5px;">Students Logged In Now</span>
+    <strong style="font-size:28px;color:var(--emerald);">{{ monitor.students_registered }} ({{ monitor.students_logged_in }} online)</strong>
+    <span style="color:var(--muted);font-size:13.5px;">Students Registered / Online</span>
   </article>
   <article class="card" style="text-align:center;border-top:4px solid var(--accent);">
-    <strong style="font-size:28px;color:var(--accent);">{{ monitor.teachers_registered }}</strong>
-    <span style="color:var(--muted);font-size:13.5px;">Teachers Registered ({{ monitor.teachers_logged_in }} online)</span>
+    <strong style="font-size:28px;color:var(--accent);">{{ monitor.teachers_registered }} ({{ monitor.teachers_logged_in }} online)</strong>
+    <span style="color:var(--muted);font-size:13.5px;">Teachers Registered / Online</span>
   </article>
   <article class="card" style="text-align:center;border-top:4px solid #6366f1;">
     <strong style="font-size:28px;color:#4f46e5;">{{ monitor.total_chapters }}</strong>
     <span style="color:var(--muted);font-size:13.5px;">Syllabus Chapters ({{ monitor.total_units }} Units)</span>
   </article>
+</div>
+
+<!-- ALL REGISTERED EMAILS & ACCOUNTS BACKEND DIRECTORY -->
+<h2 style="color:var(--primary);">👥 All Registered Users &amp; Emails ({{ all_users|length }})</h2>
+<div class="table-wrap" style="margin-bottom:26px;">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Name</th><th>Registered Email</th><th>Role</th><th>Language</th><th>State &amp; Class</th><th>School / Designation</th><th>Status</th><th>Registered On</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in all_users %}
+        <tr>
+          <td>#{{ u.id }}</td>
+          <td><strong>{{ u.name }}</strong></td>
+          <td><code>{{ u.email }}</code></td>
+          <td><span class="badge {{ 'badge-amber' if u.role=='admin' else ('badge-emerald' if u.role=='teacher' else '') }}">{{ u.role|upper }}</span></td>
+          <td>{{ u.preferred_language }}</td>
+          <td>{{ u.state_name }} • {{ u.grade_level }}</td>
+          <td><small>{{ u.school_name }}</small></td>
+          <td><span class="badge {{ 'badge-emerald' if u.is_logged_in else '' }}">{{ '🟢 Online' if u.is_logged_in else 'Offline' }}</span></td>
+          <td><small>{{ u.created_at }}</small></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 
 <!-- Admin-Only: Add New Syllabus + Publish Notification -->
